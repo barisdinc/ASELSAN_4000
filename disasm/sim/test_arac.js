@@ -13,7 +13,7 @@ for (const r of R) {
   const y = A.rotaYol(r), a = new A.Arac(y, { sonu: 'dur' });
   let vmax = 0, ivme = 0, fren = 0, t = 0, kacak = 0, ov = 0;
   const viraj = () => { for (let k = a.i + 1; k < a.p.length && a.s[k] - a.x < 1; k++) if (a.v > a.viraj[k] + 1.5 || a.v > a.parcaHiz(k) + 2.5) kacak++; };
-  while (!a.bitti && t < 20000) { a.ilerle(0.1); t += 0.1; vmax = Math.max(vmax, a.v); ivme = Math.max(ivme, (a.v - ov) / 0.1); if (!a.bitti) fren = Math.max(fren, (ov - a.v) / 0.1); ov = a.v; viraj(); }
+  while (!a.bitti && t < 60000) { a.ilerle(0.1); t += 0.1; vmax = Math.max(vmax, a.v); ivme = Math.max(ivme, (a.v - ov) / 0.1); if (!a.bitti) fren = Math.max(fren, (ov - a.v) / 0.1); ov = a.v; viraj(); }
   check('rota ' + r.kimlik + ': sonuna varır, hız yol sınırında, ivme / fren makul, viraja hızlı girmez', a.bitti && vmax * 3.6 <= Math.max(...y.hiz) + 0.1 && vmax * 3.6 > 45 && ivme < 5.1 && kacak === 0 && fren < 6,
     (a.uz / 1000).toFixed(1) + ' km, ' + (t / 60).toFixed(0) + ' dk, en çok ' + (vmax * 3.6).toFixed(0) + ' km/h, ' + kacak + ' kaçak, ivme ' + ivme.toFixed(1) + ' fren ' + fren.toFixed(1));
 }

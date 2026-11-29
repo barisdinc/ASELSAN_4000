@@ -20,6 +20,8 @@ ROTALAR = [
     ('istanbul', 'İstanbul (Kadıköy – 15 Temmuz Köprüsü – Taksim)', '29.0250,40.9900;29.0070,41.0430;28.9770,41.0370'),
     ('duzce', 'Düzce – Bolu (otoyol, Bolu Dağı)', '31.1565,40.8438;31.6110,40.7350'),
     ('polatli', 'Ankara – Polatlı (şehirler arası)', '32.7600,39.9100;32.1470,39.5840'),
+    ('cankiri-ankara', 'Çankırı – Ankara', '33.616833,40.609000;32.8541,39.9208'),
+    ('cankiri-istanbul', 'Çankırı – İstanbul', '33.616833,40.609000;29.0250,40.9900'),
     ('datca', 'Marmaris – Datça (virajlı)', '28.2740,36.8550;27.6870,36.7270'),
 ]
 URL = 'https://router.project-osrm.org/route/v1/driving/%s?overview=full&geometries=geojson&annotations=speed'
