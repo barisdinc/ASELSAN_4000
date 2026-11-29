@@ -11,6 +11,7 @@ Orijinal makine kodunu (ya da yeni derlenen bir HEX'i) tarayıcıda, K3 kontrol 
 | Ön panel | LCD (PCF8576 belleğinden çözülen 8 karakter + 2 haneli kanal + 16 simge biti), 16 konumlu kanal anahtarı, PTT (boşluk tuşu), PTT kilitleme, Acil (P45), P44, panel düğmeleri (0x46 bit 0–3), 4×4 tuş takımı (0x42) |
 | RF ve ses | MB1502'ye giden R/N/A kelimelerinden VCO ve RF frekansı, kilit durumu ve kilit hatası, TX'te TKS / ton / DTMF / Select-5 analizi (hoparlörden dinlenebilir). RX girişleri: taşıyıcı (P57), RSSI (AN5), TKS tonu (P65), Select-5 ton dizisi (P66) |
 | Seri port | UART0 terminali (hex/ASCII gönder-al); UART1 C-BUS günlüğü (FX806/FX809/FX802), yanıt baytı, INT2 isteği |
+| Araç (GPS) | Yol boyunca giden araç, seri porta (UART0) bağlı GPS gibi saniyede bir `$GPRMC` + `$GPGGA` gönderir. 5 hazır rota (Ankara, İstanbul, Düzce–Bolu, Ankara–Polatlı, Marmaris–Datça; internetsiz çalışır) ya da haritadan seçilen rota (OSRM, internet gerekir). Yolun hızı / katı / sabit hız, virajda ve durakta fren, aracı durdurma, uydu yok / kablo çıkık. Telsizin gönderdiği APRS paketleri TX sesinden çözülüp haritada ve listede (Δt, Δkm, hız) gösterilir; telsizin hesabındaki aralık, sayaç, uzaklık okunur. "Telsizi tracker olarak ayarla" simülatörün EEPROM'unu hazırlar |
 | EEPROM / kanallar | 24C16 içeriği (tarayıcıda saklanır, .bin indir/yükle), sağlama toplamı kontrolü ve düzeltme, bant tabanı, seçenekler, kanal tablosu (ad, RX/TX frekansı, TKS, seçmeli çağrı), hex düzenleyici |
 | Analog ve pinler | AN3–AN7 kaydırıcıları (AN7/AN6 TX'te güç PWM'inden otomatik), port pinlerinin tek tek değiştirilmesi, zamanlayıcı ve kesme durumu |
 | Hata ayıklama | Register'lar, disassembly (tıkla = kesme noktası), adım adım çalıştırma, RAM yazma izleme, bellek görünümü, olay ve I²C günlüğü |
@@ -34,6 +35,8 @@ Orijinal makine kodunu (ya da yeni derlenen bir HEX'i) tarayıcıda, K3 kontrol 
 | `ram_bos.js` | Açılıştan sonra hiç erişilmeyen RAM baytları (yeni özelliklere yer; `ozel_firmware/README.md` "Boşalan RAM") |
 | `run_node.js`, `run.sh` | Komut satırından başsız çalıştırma ve iz alma (`./run.sh ../../YA4000S.HEX 4 "2.5 p4 7f" TRACE=1`) |
 | `afsk.js` | 1200 baud AFSK / AX.25: firmware'den bağımsız çözücü (TA1 örneklerinden) ve kodlayıcı (P66 sıfır-geçiş çıkışı; RF ve ses sekmesindeki **APRS paketi** girişi, `test_ozel.js`) |
+| `arac.js`, `arac_ui.js`, `rotalar.js` | Araç / GPS benzetimi: hareket modeli ve NMEA (DOM'suz), sekme, yol verisi (`tools/rota_uret.py` üretir; © OpenStreetMap katkıda bulunanlar, ODbL) |
+| `test_arac.js` | Araç modeli, NMEA ve firmware ile sürüş testi (`make test-arac`). Sayfa testi: `index.html#tab=arac&aractest=1` (body `data-test`) |
 | `mkfirmware.py`, `mkee.js` | `firmware.js` ve varsayılan EEPROM görüntüsü üretimi |
 
 Node yoksa testler macOS'teki JavaScriptCore (`jsc`) ile çalışır; Makefile bunu kendisi seçer.

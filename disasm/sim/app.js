@@ -525,6 +525,7 @@ function renderAll(force) {
   if (activeTab === 'dbg' && (frame % 6 === 0 || force)) renderDbg();
   if (activeTab === 'ee' && board.eeprom.dirty) { saveEeprom(); refreshEeUi(); }
   else if (board.eeprom.dirty && frame % 60 === 0) saveEeprom();
+  if (activeTab === 'arac' && window.AracUI) { if (force) window.AracUI.goster(); else window.AracUI.gosterge(false); }
 }
 function loop(t) {
   requestAnimationFrame(loop);
@@ -540,6 +541,7 @@ function loop(t) {
     while (board.now < end) {
       res = board.run(Math.min(end - board.now, FCLK / 200));
       if (updater) updTick();
+      if (window.AracUI) window.AracUI.tik(board, !!updater);
       if (res !== 'ok' || performance.now() - t0 > 30) break;
     }
     perfC += board.now - from;
@@ -602,5 +604,5 @@ if (hp.get('t') && board) {
 }
 showTab(activeTab);
 requestAnimationFrame(loop);
-window.sim = { get board() { return board; }, boot };
+window.sim = { get board() { return board; }, boot, eepromKaydet() { board.eeprom.dirty = true; saveEeprom(); refreshEeUi(); } };
 })();

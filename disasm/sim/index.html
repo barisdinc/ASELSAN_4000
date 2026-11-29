@@ -143,7 +143,10 @@ td input { width: 100%; font: 12px var(--mono); padding: 2px 4px; }
 .bits button.out { opacity: .45; cursor: default; }
 input[type=range] { width: 160px; }
 .toneout { font: 18px var(--mono); }
+#aracHarita { height: 380px; border: 1px solid var(--line); border-radius: 6px; z-index: 0; background: var(--bg); }
+#aracOk { width: 24px; height: 24px; line-height: 24px; text-align: center; font-size: 22px; color: #23843b; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
 </style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 </head>
 <body>
 <header>
@@ -201,6 +204,7 @@ input[type=range] { width: 160px; }
     <div class="tabs" id="tabs">
       <button data-tab="rf" class="active">RF ve ses</button>
       <button data-tab="serial">Seri port</button>
+      <button data-tab="arac">Araç (GPS)</button>
       <button data-tab="ee">EEPROM / kanallar</button>
       <button data-tab="io">Analog ve pinler</button>
       <button data-tab="dbg">Hata ayıklama</button>
@@ -272,6 +276,32 @@ input[type=range] { width: 160px; }
         <div class="row" style="margin-bottom:6px"><button id="cbclr">Temizle</button><label>Yanıt baytı <input type="text" id="cbReply" value="00" size="3" class="mono"></label><label><input type="checkbox" id="int2"> INT2 isteği (P64 = 0)</label></div>
         <div class="log" id="cbLog"></div>
         <p class="note">C-BUS baytları ROM 0x2B06 tablosuyla bit sırası ters çevrilerek gönderiliyor; burada gösterilen, hattaki bayt değeridir.</p>
+      </div>
+    </div>
+
+    <div class="tab" id="tab-arac">
+      <div class="card"><h3>Araç · seri porta bağlı GPS benzetimi</h3>
+        <div class="row">
+          <label>Rota <select id="aracRota"></select></label>
+          <button id="aracSec">Haritadan rota seç</button><button id="aracRotaBul" disabled>Rotayı bul</button>
+          <label>Yol sonunda <select id="aracSonu"><option value="geri">geri dön</option><option value="bastan">baştan başla</option><option value="dur">dur</option></select></label>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <button id="aracBasla" class="primary">GPS'i bağla ve sür</button><button id="aracDur">Aracı durdur</button>
+          <label>Hız <select id="aracHizTur"><option value="1">yolun hızı</option><option value="0.5">yolun yarısı</option><option value="1.3">yolun 1,3 katı</option><option value="sabit">sabit</option></select></label>
+          <input type="range" id="aracHiz" min="5" max="160" step="5" value="60" disabled><span class="mono" id="aracHizV"></span>
+          <label>GPS <select id="gpsSinyal"><option value="var">konum var</option><option value="v">uydu yok (V)</option><option value="yok">sessiz (kablo çıkık)</option></select></label>
+          <label><input type="checkbox" id="aracTakip" checked> aracı izle</label>
+          <button id="aracHazirla" title="APRS TR açık, DG ve IG kapalı; aralık 0 ise 300 s; hız kademesi yoksa örnek kademeler. Yalnız simülatörün EEPROM'u değişir.">Telsizi tracker olarak ayarla</button>
+        </div>
+        <p class="note" id="aracDurum" style="margin:6px 0"></p>
+        <div id="aracHarita"></div>
+        <p class="note">Yeşil ok araç, kırmızı noktalar telsizin gerçekten gönderdiği (TX sesinden çözülen) paketler. NMEA (<span class="mono">$GPRMC</span>, <span class="mono">$GPGGA</span>) simülasyon zamanıyla saniyede bir UART0'a gider; üstteki <b>hız</b> seçimi (4×, en hızlı) aracı da hızlandırır. Yollar © OpenStreetMap, rota OSRM. Haritadan seçilen rotada noktalar router.project-osrm.org'a gönderilir.</p>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>Araç ve telsiz</h3><div class="kv" id="aracKv"></div><div class="log" id="aracNmea" style="margin-top:8px"></div></div>
+        <div class="card"><h3>Gönderilen paketler (<span id="aracPaketN">0</span>)</h3><button id="aracTemizle">Temizle</button>
+          <div style="max-height:260px;overflow:auto;margin-top:6px"><table><thead><tr><th>#</th><th>t (s)</th><th>Δt (s)</th><th>Δ (km)</th><th>km/h</th><th>Paket</th></tr></thead><tbody id="aracPaket"></tbody></table></div></div>
       </div>
     </div>
 
@@ -351,6 +381,10 @@ input[type=range] { width: 160px; }
 <script src="updater.js"></script>
 <script src="afsk.js"></script>
 <script src="firmware.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="arac.js"></script>
+<script src="rotalar.js"></script>
 <script src="app.js"></script>
+<script src="arac_ui.js"></script>
 </body>
 </html>
