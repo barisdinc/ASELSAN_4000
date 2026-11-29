@@ -468,6 +468,7 @@ AP_PTT_HAZIR:
         JSRL  F_LCD
         CLM
         JSR   AFSK_GONDER
+        JSR   HZ_GITTI                  ; aprs_hiz.inc: mesafe bu konumdan sayılır
         CLB   #F_PTT_APRS,PTT_ISTEK     ; otomatik gönderimse PTT isteğini bırak: verici kapanır
         LDM   #0,AP_SANIYE              ; aralık yeniden başlar
         LDM   #0,AP_MS
@@ -1239,6 +1240,9 @@ AP_ILK_KUR:
         SEC
         SBC   A,#AP_ILK
         STA   A,AP_SANIYE
+        SEM
+        SEB   #HZ_ILK,HZ_DURUM
+        CLM
 AIK_SON:
         RTS
 
@@ -1363,6 +1367,7 @@ AP_ACILIS_DENETLE:
         LDM   #0,AP_OTO
         LDM   #0,AP_SIMDI
         JSR   AR_SIFIRLA
+        JSR   HZ_SIFIRLA
         CLM
         LDA   A,#ACILIS_TAMAM
         STA   A,AP_ACILIS
@@ -1504,8 +1509,7 @@ AOZ_2:  STA   A,AP_MS
         DEC   AP_T2
         CLM
         BNE   AOZ_1
-        LDA   A,AP_SANIYE
-        CMP   A,AP_ARALIK
+        JSR   HZ_DOLDU                  ; aralık (hıza göre) ya da mesafe doldu mu (aprs_hiz.inc)
         BCC   AOZ_SON
         BBS   #$0020,$023E,AOZ_SON      ; kanalda sinyal: ilk boşluğu bekle
         SEM

@@ -129,6 +129,16 @@ check('firmware sağlamaları = P4000 ilk dört blok', P.checkSums(def).slice(0,
     /6 harf/.test(red({ cagri: 'TC1881ATA-10' })) && /6 harf/.test(red({ cagri: 'TA7W-16' })) && /43 bayt/.test(red({ yorum: 'ş'.repeat(22) })) &&
     /en az 10/.test(red({ aralik: 5 })) && /Enlem/.test(red({ enlem: '95.0' })) && /Boylam/.test(red({ boylam: 'abc' })) && /Simge/.test(red({ kod: '' })));
   check('APRS: paket metni', P.aprsPaket(t) === 'TA7W-7>APIZCI,WIDE2-2:!4050.63N/03109.39Eb' + String.fromCharCode(...P.utf8('Düzce küçük Harf, nokta.')), P.aprsPaket(t));
+  /* hız kademeleri ve mesafe (0x734..0x743) */
+  const h = t.slice(), vz = P.hizGet(h);
+  check('hız: bölüm yokken 5 km, kademe yok', !vz.gecerli && vz.mesafe === 5 && vz.kademe.length === 0);
+  P.hizSet(h, { mesafe: '2,5', kademe: [{ hiz: 90, aralik: 60 }, { hiz: '', aralik: '' }, { hiz: '20', aralik: '300' }] });
+  const gz = P.hizGet(h), dz = diff(h, t).map(s => parseInt(s.split(':')[0], 16));
+  check('hız: sıralanır, geri okunur, yalnız 0x734..0x743 değişir', gz.gecerli && gz.mesafe === 2.5 && JSON.stringify(gz.kademe) === '[{"hiz":20,"aralik":300},{"hiz":90,"aralik":60}]' && dz.every(a => a >= 0x734 && a <= 0x743) && P.aprsGecerli(h), JSON.stringify(gz));
+  const redz = o => { try { P.hizSet(Uint8Array.from(h), o); return ''; } catch (e) { return e.message; } };
+  check('hız: geçersiz değerler reddedilir', /99,9/.test(redz({ mesafe: 100 })) && /10\.\.65535/.test(redz({ kademe: [{ hiz: 50, aralik: 5 }] })) && /250/.test(redz({ kademe: [{ hiz: 300, aralik: 60 }] })) && /iki kez/.test(redz({ kademe: [{ hiz: 50, aralik: 60 }, { hiz: 50, aralik: 30 }] })) && /250/.test(redz({ kademe: [{ hiz: '', aralik: 60 }] })));
+  const bz = h.slice(); bz[0x737] ^= 1; check('hız: sağlama bozuksa geçersiz', !P.hizGecerli(bz));
+  P.hizSet(h, { kademe: [] }); check('hız: kademeler silinince mesafe kalır', P.hizGet(h).mesafe === 2.5 && !P.hizGet(h).kademe.length);
   const p40 = P.fromP40(P.toP40(t), t).ee;
   check('APRS: .p40 okuma bölümü korur', P.aprsGecerli(p40) && P.aprsGet(p40).cagri === 'TA7W-7');
 }

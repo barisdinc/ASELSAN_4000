@@ -5,7 +5,7 @@ Aynı notlar sitede: [surumler.html](https://barisdinc.github.io/ASELSAN_4000/su
 
 ## yATOLYE özel firmware'i (`YA4000S_FREKANS_YATOLYE.HEX`)
 
-Güncel sürüm: **AT V0-35** (08.11.2026)
+Güncel sürüm: **AT V0-36** (29.11.2026)
 
 Orijinal YA4000S (AS V2-30) üzerine FREKANS (VFO) menüsü, APRS gönderme / alma, seçmeli çağrı kaldırıldı, açılışta 5 s yATOLYE.
 
@@ -14,7 +14,8 @@ Orijinal YA4000S (AS V2-30) üzerine FREKANS (VFO) menüsü, APRS gönderme / al
 - **FREKANS (VFO) menüsü** (AT V0-1 ile geldi): Kanal tablosundan bağımsız alma ve gönderme frekansı, alma ve gönderme TKS (CTCSS) tonu tuşlarla girilir (tonlar V0-17 ile). Ekranda kanal numarası yerine VR (alma) / VT (gönderme); PTT'de gönderme frekansı görünür.
 - **APRS gönderme** (AT V0-1 ile geldi): APRS menüsünde PTT ile ya da ayarlanan aralıkta (PTT'siz) 144,800 MHz'de 1200 baud konum paketi. Çağrı işareti, konum, simge, yorum ve aralık EEPROM'da (0x6E0); programlama sayfasının APRS sekmesinden düzenlenir.
 - **APRS TR / DG / IG ayarları** (AT V0-24 ile geldi): Menüde APRS TR (tracker), APRS DG (digipeater), APRS IG (seri port / igate); 's' ile * / -. TR ya da DG açıkken aralıkla otomatik konum (ilk paket ~5 s'de). Yalnız TR açıkken normal kanalda arka plan tracker (30 s boşlukta 144,800; ilk paket ~10 s'de). DG açıkken cihaz tipi APATAR (digi konumu). EEPROM 0x733. TR ya da DG açıkken 1 uzun: konum paketini hemen gönder.
-- **GPS konumu** (AT V0-26 ile geldi): Seri porttan $GPRMC (GPS ya da sayfadaki benzetim); APRS ekranında dakikada bir konum güncellenir, paketlerde kullanılır; ekranda GPS.
+- **GPS konumu** (AT V0-26 ile geldi): Seri porttan $GPRMC; konum ~5 s'de bir güncellenir, paketlerde kullanılır; ekranda GPS.
+- **Hıza ve yer değişimine göre gönderim** (AT V0-36 ile geldi): APRS TR açık ve GPS bağlıyken gönderim aralığı GPS hızına göre (4 kademe) ve son gönderilen konumdan 5 km (ayarlanabilir) uzaklaşınca paket. Programlama sayfası APRS sekmesi, EEPROM 0x734.
 - **APRS alma: duyulan istasyonlar** (AT V0-6 ile geldi): APRS menüsündeyken çözülen paketin gönderen çağrı işareti ~4 s ekranda. Son 8 istasyon listesi: * bir eskiye, # bir yeniye.
 - **APRS alma: istasyon konumu ve mesajı** (AT V0-22 ile geldi): Listede bir istasyon görünürken 's': enlem, boylam, mesaj (ilk 8 karakter), çağrı işareti sayfaları (8 s). Düz konum biçimleri; sıkıştırılmış ve Mic-E konumu çözülmez (Mic-E yorumu gösterilir).
 - **APRS alma: seri port çıkışı** (AT V0-18 ile geldi): Çözülen her paket UART0'a (programlama kablosu, 9600 8N1) TNC2 satırı olarak yazılır. 160 baytı aşan paketlerin bilgi alanı kesilir.
@@ -27,6 +28,14 @@ Orijinal YA4000S (AS V2-30) üzerine FREKANS (VFO) menüsü, APRS gönderme / al
 - **VFO'yu hafıza kanalına kaydetme** (AT V0-33 ile geldi): VFO kuruluyken q ~1 s: KAYIT __, kanal numarası (1..99), s ile kaydet (TAMAM 05). Alma / gönderme frekansı, tonlar ve güç kanala yazılır; kanalın adı alma frekansı olur (145 5000). Başka tuş ya da 8 s bekleme iptal eder.
 
 ### Sürüm geçmişi
+
+#### AT V0-36 · 29.11.2026 · yalnız simülatörde denendi
+
+- Yeni: Hıza göre gönderim: APRS TR açık ve GPS bağlıyken aracın hızı GPS'ten okunur, gönderim aralığı hıza göre seçilir. Programlama sayfasının APRS sekmesinde en çok 4 hız kademesi (km/h ve üstü: saniye); en düşük kademenin altında ve GPS yokken asıl aralık.
+- Yeni: Yer değişimine göre gönderim: son gönderilen konumdan 5 km uzaklaşınca (kuş uçuşu) aralık beklenmeden paket gider. Mesafe programlama sayfasından değişir (0,1 km adım, 0 = kapalı); bölüm yazılmamışsa 5 km. Ayarlar EEPROM 0x734.
+- Düzeltme: GPS cümlesi gelirken (ve dakikada bir yeni konum beklenirken) gönderilen paket GPS yerine EEPROM'daki konumla gidebiliyordu; konum artık cümle tamamlanınca bir kerede değişir. GPS durumu açılışta sıfırlanır.
+- Değişiklik: GPS konumu dakikada bir yerine ~5 s'de bir güncellenir; paket her zaman güncel konumla gider. GPS bir dakika konum vermezse yine EEPROM konumuna dönülür.
+- Değişiklik: Asıl aralık 0 iken otomatik gönderim (hız ve mesafe kuralları da) kapalıdır.
 
 #### AT V0-35 · 08.11.2026 · yalnız simülatörde denendi
 

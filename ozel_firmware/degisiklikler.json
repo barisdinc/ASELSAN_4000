@@ -22,7 +22,12 @@
       {
         "baslik": "GPS konumu",
         "surum": "0-26",
-        "aciklama": "Seri porttan $GPRMC (GPS ya da sayfadaki benzetim); APRS ekranında dakikada bir konum güncellenir, paketlerde kullanılır; ekranda GPS."
+        "aciklama": "Seri porttan $GPRMC; konum ~5 s'de bir güncellenir, paketlerde kullanılır; ekranda GPS."
+      },
+      {
+        "baslik": "Hıza ve yer değişimine göre gönderim",
+        "surum": "0-36",
+        "aciklama": "APRS TR açık ve GPS bağlıyken gönderim aralığı GPS hızına göre (4 kademe) ve son gönderilen konumdan 5 km (ayarlanabilir) uzaklaşınca paket. Programlama sayfası APRS sekmesi, EEPROM 0x734."
       },
       {
         "baslik": "APRS alma: duyulan istasyonlar",
@@ -76,6 +81,22 @@
       }
     ],
     "surumler": [
+      {
+        "surum": "0-36",
+        "tarih": "2026-11-29",
+        "durum": "sim",
+        "yeni": [
+          "Hıza göre gönderim: APRS TR açık ve GPS bağlıyken aracın hızı GPS'ten okunur, gönderim aralığı hıza göre seçilir. Programlama sayfasının APRS sekmesinde en çok 4 hız kademesi (km/h ve üstü: saniye); en düşük kademenin altında ve GPS yokken asıl aralık.",
+          "Yer değişimine göre gönderim: son gönderilen konumdan 5 km uzaklaşınca (kuş uçuşu) aralık beklenmeden paket gider. Mesafe programlama sayfasından değişir (0,1 km adım, 0 = kapalı); bölüm yazılmamışsa 5 km. Ayarlar EEPROM 0x734."
+        ],
+        "degisiklik": [
+          "GPS konumu dakikada bir yerine ~5 s'de bir güncellenir; paket her zaman güncel konumla gider. GPS bir dakika konum vermezse yine EEPROM konumuna dönülür.",
+          "Asıl aralık 0 iken otomatik gönderim (hız ve mesafe kuralları da) kapalıdır."
+        ],
+        "duzeltme": [
+          "GPS cümlesi gelirken (ve dakikada bir yeni konum beklenirken) gönderilen paket GPS yerine EEPROM'daki konumla gidebiliyordu; konum artık cümle tamamlanınca bir kerede değişir. GPS durumu açılışta sıfırlanır."
+        ]
+      },
       {
         "surum": "0-35",
         "tarih": "2026-11-08",

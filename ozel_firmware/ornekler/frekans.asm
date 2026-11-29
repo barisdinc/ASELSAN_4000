@@ -72,6 +72,7 @@ TITLES_TR:
         .INCLUDE "aprs_detay.inc"       ; APRS alma: istasyonların konumu
         .INCLUDE "aprs_digi.inc"        ; APRS digipeater
         .INCLUDE "aprs_arka.inc"        ; arka planda APRS tracker
+        .INCLUDE "aprs_hiz.inc"         ; GPS hızına / yer değişimine göre gönderim
         .INCLUDE "kanal_kayit.inc"      ; q uzun: VFO'yu hafıza kanalına kaydet
         .INCLUDE "aprs_rx.inc"          ; APRS alma: duyulan istasyonlar ($012400 bölgesi doldu, AT V0-35)
 

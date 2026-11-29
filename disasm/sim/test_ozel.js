@@ -754,13 +754,91 @@ if (RING.includes('APRS TR*')) {
   const konum = t => (/:!([^/\\]+)[/\\]([0-9.]+[EW])/.exec(t) || []).slice(1).join(' ');
   const k0 = konum(ptt());
   gonder(rmc('3955.5210,N', '03250.2234,E'), 3); const k1 = konum(ptt()), e1 = lcd(b);
-  gonder(rmc('4100.1234,N', '02900.5678,E'), 20); const k2 = konum(ptt());
-  gonder(rmc('4100.1234,N', '02900.5678,E'), 45); const k3 = konum(ptt());
+  gonder(rmc('4100.1234,N', '02900.5678,E'), 2); const k2 = konum(ptt());
+  gonder(rmc('4100.1234,N', '02900.5678,E'), 8); const k3 = konum(ptt());
+  gonder(rmc('3352.0912,S', '15112.3478,W'), 8); const k5 = konum(ptt());
+  gonder(rmc('0000.0000,N', '00000.0100,E'), 8); const k6 = konum(ptt());
   gonder(rmc('', '', 'V').replace('GPRMC,123519,V,,', 'GPRMC,123519,V,'), 125); const k4 = konum(ptt());
   check('GPS: yokken EEPROM konumu, gelince GPS konumu ve ekranda GPS', k0 === '4050.63N 03109.39E' && k1 === '3955.52N 03250.22E' && e1 === 'GPS  OK ', k0 + ' / ' + k1 + ' / ' + e1);
-  check('GPS: yeni konum dakikada bir alınır', k2 === '3955.52N 03250.22E' && k3 === '4100.12N 02900.56E', k2 + ' / ' + k3);
+  check('GPS: yeni konum ~5 s\'de alınır; güney / batı ve sıfır', k3 === '4100.12N 02900.56E' && k5 === '3352.09S 15112.34W' && k6 === '0000.00N 00000.01E', k2 + ' / ' + k3 + ' / ' + k5 + ' / ' + k6);
   check('GPS: geçersiz cümlelerde EEPROM konumuna dönülür', k4 === '4050.63N 03109.39E', k4);
   keys(b, 'm');
+}
+
+/* hız kademeleri ve mesafe (aprs_hiz.inc, AT V0-36): GPS hızına göre aralık, son paketten N km uzakta paket */
+if (RING.includes('APRS TR*')) {
+  const P = globalThis.P4000;
+  const nmea = (la, lo, kmh, durum) => { const f = (v, n) => { v = Math.abs(v); const d = Math.floor(v + 1e-9), m = Math.max(0, (v - d) * 60); return String(d).padStart(n, '0') + m.toFixed(4).padStart(7, '0'); };
+    const g = 'GPRMC,123519,' + (durum || 'A') + ',' + f(la, 2) + ',' + (la < 0 ? 'S' : 'N') + ',' + f(lo, 3) + ',' + (lo < 0 ? 'W' : 'E') + ',' + (kmh / 1.852).toFixed(1).padStart(5, '0') + ',084.4,230394,,,A';
+    let c = 0; for (const ch of g) c ^= ch.charCodeAt(0); return '$GPGGA,1,2*00\r\n$' + g + '*' + c.toString(16).toUpperCase().padStart(2, '0') + '\r\n'; };
+  const kur = (ay, hz, yt) => { const b = radio(ee => { P.aprsSet(ee, Object.assign({ cagri: 'ta7w-7', enlem: '4050.63N', boylam: '03109.39E', yorum: 'hiz', tablo: '/', kod: '>', aralik: 3000 }, ay)); if (hz) P.hizSet(ee, hz); P.aprsAyarSet(ee, yt || { tr: true, dg: false, ig: false }); });
+    b.gps = { la: 40, lo: 30, kmh: 0 }; b.zaman = []; b.metin = [];
+    const push = b.pushAudio; let log = [], son = 0;
+    b.pushAudio = (buf, v) => { if (buf === b.audio.ta1) { if (b.now - son > FCLK * 0.3) { b.zaman.push(b.now / FCLK); } son = b.now; log.push(b.now, v); } push.call(b, buf, v); };
+    b.coz = () => { const t = AFSK.decode(log, FCLK).map(x => x.text); log = []; return t; };
+    b.sur = (sn, f) => { const n0 = b.zaman.length; for (let i = 0; i < sn; i++) { if (f) f(i); if (b.gps) b.serialIn(Array.from(nmea(b.gps.la, b.gps.lo, b.gps.kmh, b.gps.durum), c => c.charCodeAt(0))); b.run(FCLK); } return b.zaman.slice(n0); };
+    boot(b, 2.5); return b; };
+  const gir = b => { for (let k = 0; k < 12 && lcd(b) !== 'APRS    '; k++) keys(b, 'm'); keys(b, 's'); };
+  const ara = z => z.slice(1).map((x, i) => x - z[i]);
+  const HZ = { mesafe: 0, kademe: [{ hiz: 50, aralik: 30 }, { hiz: 100, aralik: 12 }] };
+  const oz = b => b.ram[0x5A4] | b.ram[0x5A5] << 8;
+  {
+    const b = kur({}, HZ); gir(b); const ilk = b.sur(20).length;
+    b.gps.kmh = 49; const z0 = b.sur(60); const o0 = oz(b);
+    b.gps.kmh = 51; const z1 = b.sur(140), o1 = oz(b);
+    b.gps.kmh = 101; b.sur(10); const z2 = b.sur(60), o2 = oz(b);
+    b.gps.kmh = 99; b.sur(10); const o3 = oz(b);
+    check('hız: kademenin altında asıl aralık (paket yok)', ilk === 1 && z0.length === 0 && o0 === 0, ilk + ' / ' + z0.length + ' / ' + o0);
+    check('hız: 51 km/h -> 30 s kademesi', o1 === 30 && z1.length >= 4 && ara(z1).every(d => d > 29 && d < 33), o1 + ' / ' + ara(z1).map(x => x.toFixed(1)).join(' '));
+    check('hız: 101 km/h -> 12 s kademesi, 99 km/h -> 30 s', o2 === 12 && o3 === 30 && z2.length >= 4 && ara(z2).every(d => d > 11 && d < 15), o2 + ' / ' + o3 + ' / ' + ara(z2).map(x => x.toFixed(1)).join(' '));
+    b.gps.kmh = 120; b.sur(8); b.gps.durum = 'V'; b.sur(75); const z4 = b.sur(40);
+    check('hız: GPS kesilince asıl aralığa dönülür', oz(b) === 0 && z4.length === 0, oz(b) + ' / ' + z4.length);
+  }
+  {
+    const b = kur({}, { mesafe: 5, kademe: [] }); gir(b); b.sur(20); b.coz();
+    b.gps.la = 40 + 4.9 / 111.195; const a = b.sur(30); b.gps.la = 40 + 5.1 / 111.195; const c = b.sur(30), m = b.coz();
+    b.gps.la += 4.9 / 111.195; const d = b.sur(30); b.gps.la += 0.3 / 111.195; const e = b.sur(30);
+    check('mesafe: 4,9 km paket yok, 5,1 km bir paket (yeni konumla), sonra yeni konumdan sayılır', a.length === 0 && c.length === 1 && m.length === 1 && /4002\.75N/.test(m[0]) && d.length === 0 && e.length === 1,
+      [a, c, d, e].map(x => x.length).join(' ') + ' ' + m.join(';'));
+    /* tek bozuk konum paket göndertmez */
+    const la = b.gps.la; let n = 0, yak = 0; const f = b.sur(40, i => { const y = !!(b.ram[0x56E] & 1); if (i > 5 && !n && y) { b.gps.la = la + 1; n = 1; } else if (n && !(b.ram[0x56F] & 2) && !yak) { b.gps.la = la + 1; } else { if (n && (b.ram[0x56F] & 2)) yak = 1; b.gps.la = la; } });
+    check('mesafe: tek seferlik sıçrama paket göndertmez', f.length === 0 && yak === 1, f.length + ' / ' + yak);
+  }
+  {
+    const b = kur({}); gir(b); b.sur(20); b.gps.lo = 30 + 4.9 / (111.195 * Math.cos(40 * Math.PI / 180)); const a = b.sur(30); b.gps.lo = 30 + 5.1 / (111.195 * Math.cos(40 * Math.PI / 180)); const c = b.sur(30);
+    check('mesafe: bölüm yazılmamışsa 5 km (doğu yönünde)', a.length === 0 && c.length === 1, a.length + ' ' + c.length);
+    const z = kur({ aralik: 0 }, HZ); gir(z); z.gps.kmh = 120; z.gps.la = 40; z.sur(15); z.gps.la = 41; const z1 = z.sur(40);
+    check('hız / mesafe: asıl aralık 0 iken otomatik paket yok', z.zaman.length === 0, String(z.zaman.length));
+    const dg = kur({}, { mesafe: 5, kademe: HZ.kademe }, { tr: false, dg: true, ig: false }); gir(dg); dg.sur(20); dg.gps.kmh = 120; dg.gps.la = 41; const d1 = dg.sur(60);
+    check('hız / mesafe: yalnız DG açıkken (tracker değil) uygulanmaz', d1.length === 0 && dg.zaman.length === 1, d1.length + ' ' + dg.zaman.length);
+  }
+  /* firmware'in mesafe kararı, haversine ile: rastgele konum / yön / sınır, %1,5 pay */
+  {
+    let s = 12345; const rnd = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
+    const b = kur({ aralik: 3000 }, { mesafe: 5, kademe: [] }); gir(b); b.sur(20); const kotu = []; let n = 0;
+    const hav = (a, o, c, p) => { const r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((p - o) * r / 2) ** 2; return 2 * 6371 * Math.asin(Math.sqrt(x)); };
+    for (let k = 0; k < 24; k++) {
+      const km = [0.5, 5, 20, 99.9][k % 4], ee = b.eeprom.mem; P.hizSet(ee, { mesafe: km, kademe: [] });
+      const la = (rnd() - 0.5) * 130, lo = (rnd() - 0.5) * 350, yon = rnd() * 2 * Math.PI, uz = km * (k % 8 < 4 ? 0.96 : 1.04);
+      const la2 = la + uz * Math.cos(yon) / 111.195, lo2 = lo + uz * Math.sin(yon) / (111.195 * Math.cos((la + la2) / 2 * Math.PI / 180));
+      b.inputs.P5 &= ~0x80; const say = b.zaman.length;
+      b.ram[0x56F] = 0; b.gps = { la, lo, kmh: 0 }; b.sur(11); b.ram[0x56F] = 0; b.sur(6); const z0 = b.zaman.length;
+      b.gps = { la: la2, lo: lo2, kmh: 0 }; b.sur(9); const uzak = !!(b.ram[0x56F] & 6) || b.zaman.length > z0, d = hav(la, lo, la2, lo2);
+      n++; if (uzak !== d > km) kotu.push(km + ' km, ' + d.toFixed(2) + ' @ ' + la.toFixed(2) + ',' + lo.toFixed(2) + ' -> ' + la2.toFixed(2) + ',' + lo2.toFixed(2) + ' => ' + uzak);
+    }
+    check('mesafe: ' + n + ' rastgele konumda haversine ile aynı karar (±%4)', kotu.length === 0, kotu.join(' ; '));
+  }
+  /* arka planda: normal kanalda mesafe -> 30 s boşluk -> 144,800 -> kanala dönüş */
+  {
+    const b = kur({}, { mesafe: 5, kademe: [] }); b.sur(20); const i = b.zaman.length; b.coz(); b.gps.la = 40.06; const t0 = b.now / FCLK, z = b.sur(55), m = b.coz();
+    check('arka plan: 5 km sonra 30 s boşlukta paket, kanala dönüş', i === 1 && z.length === 1 && z[0] - t0 > 29 && z[0] - t0 < 50 && /4003\.60N/.test(m[0]) && lcd(b) === 'KANAL 01', i + ' / ' + z.map(x => (x - t0).toFixed(1)).join(' ') + ' / ' + m.join(';') + ' / ' + lcd(b));
+    const c = kur({}, HZ); c.sur(20); const j = c.zaman.length; c.gps.kmh = 110; const z2 = c.sur(130);
+    /* sayaç gerçek saniye saymalı (GPS işlenirken AP_MS bozulmasın): değişen hız ve konumla 60 s */
+    const s = kur({}, { mesafe: 99, kademe: [{ hiz: 5, aralik: 2000 }, { hiz: 40, aralik: 1000 }] }); s.sur(22); const s0 = s.ram[0x4F2] | s.ram[0x4F3] << 8;
+    s.sur(60, k => { s.gps.kmh = 20 + k; s.gps.la += 0.0002; s.gps.lo -= 0.0001; }); const s1 = s.ram[0x4F2] | s.ram[0x4F3] << 8;
+    check('arka plan: hareket ederken aralık sayacı gerçek saniye sayar', Math.abs(s1 - s0 - 60) <= 2, (s1 - s0) + ' / 60 s');
+    check('arka plan: 110 km/h -> 12 s + 30 s boşluk', j === 1 && z2.length >= 2 && ara(z2).every(d => d > 41 && d < 50), j + ' / ' + ara(z2).map(x => x.toFixed(1)).join(' '));
+  }
 }
 
 /* arka plan tracker (aprs_arka.inc): yalnız TR açık; normal kanalda süre dolunca 30 s boşlukta 144,800'de gönder,

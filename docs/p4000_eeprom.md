@@ -170,6 +170,8 @@ Bu alanları hiçbir sağlama kapsamıyor. Not: yalnız sabit adresler tarandı;
 | 0x704 | 43 | yorum, 0 ile biter (baytlar olduğu gibi gönderilir; UTF-8) |
 | 0x730 | 2 | 0x6E0–0x72F'nin 16 bit toplamı, büyük uçlu |
 | 0x732 | 1 | APRS modu işareti (sağlamaya girmez): `A5` = telsiz APRS menüsündeyken kapandı, açılışta APRS'e döner. Firmware APRS'e girince `A5`, çıkınca `00` yazar |
+| 0x733 | 1 | APRS TR / DG / IG: `A0` \| bit 0 TR, bit 1 DG, bit 2 IG (sağlamaya girmez) |
+| 0x734 | 16 | hıza ve mesafeye göre gönderim (AT V0-36; kendi sağlaması 0x743): `H`, mesafe 0,1 km (2, büyük uçlu), 4 × { hız km/h, aralık s (2, büyük uçlu) }, sağlama (`5A` + ilk 15 bayt) alt baytı |
 
 Bölüm geçersizse firmware ROM'daki varsayılanları kullanır: `TC19MK-10`, `/b` (bisiklet), 3955.52N 03250.22E (Ankara, Anıtkabir), yorum `ASELSAN 4000`, otomatik gönderim kapalı. `p4000.js`: `aprsGet`, `aprsSet`, `aprsPaket`; sayfa **APRS**.
 

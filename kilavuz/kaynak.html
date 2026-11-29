@@ -275,7 +275,7 @@ footer.foot .wrap { padding-block: 28px 36px; display: flex; flex-wrap: wrap; ga
   <div class="logo"><svg class="mark"><use href="#logo-mark"/></svg><span class="word"><b><i>y</i>ATOLYE</b><span>telsiz yazılım atölyesi</span></span></div>
   <div>
     <h1>KULLANIM KILAVUZU<small>ASELSAN 4021 / 4025 araç telsizi · yATOLYE yazılımı</small></h1>
-    <div class="cv"><span class="ver">AT V0-35</span><span>08.11.2026</span></div>
+    <div class="cv"><span class="ver">AT V0-36</span><span>29.11.2026</span></div>
     <div class="radio" style="max-width:520px">[[RADYO_ON]]</div>
   </div>
   <div class="cv">Kanal · VFO · tarama · güç · monitör · APRS · GPS — github.com/barisdinc/ASELSAN_4000</div>
@@ -287,7 +287,7 @@ footer.foot .wrap { padding-block: 28px 36px; display: flex; flex-wrap: wrap; ga
       <div class="logo"><svg class="mark"><use href="#logo-mark"/></svg><span class="word"><b><i>y</i>ATOLYE</b><span>telsiz yazılım atölyesi</span></span></div>
       <h1>ASELSAN 4000 Kullanım Kılavuzu<small>Kanal, VFO, tarama, güç, monitör ve APRS — adım adım, ekran ekran</small></h1>
       <p class="lede">Bu kılavuz 4021 / 4025 araç telsizinin günlük kullanımını ve yATOLYE yazılımıyla gelen yeni özellikleri anlatır. Her işlevde önce yapılacaklar sırayla yazılır, ardından her tuşa basıştan sonra ekranda ne göreceğinizi gösteren bir şerit gelir. Ekran görüntüleri yazılımın simülatörde, araç telsizi kartıyla çalıştırılmasından alınmıştır.</p>
-      <div class="meta"><span class="ver">AT V0-35</span><span>Tuşlar: [m] [s] [p] [q] [0]–[9] [*] [#]</span></div>
+      <div class="meta"><span class="ver">AT V0-36</span><span>Tuşlar: [m] [s] [p] [q] [0]–[9] [*] [#]</span></div>
     </div>
     <div class="radio" aria-label="Telsizin ön paneli" style="width:440px;max-width:100%">[[RADYO_ON]]</div>
   </div>
@@ -371,7 +371,7 @@ footer.foot .wrap { padding-block: 28px 36px; display: flex; flex-wrap: wrap; ga
   <p class="intro">Aç-kapa düğmesini çevirince önce yATOLYE yazısı, ardından yazılım sürümü, sonra cihazın parça ve seri numaraları görünür. Son olarak son kullanılan kanal gelir.</p>
   <div class="sb">
     <figure class="fr"><div class="act"><span class="ico"><svg><use href="#i-power"/></svg> aç</span></div><span class="lcd" data-t="yATOLYE"></span><figcaption>5 saniye yATOLYE.</figcaption></figure>
-    <figure class="fr"><div class="act"><span class="ico"><svg><use href="#i-wait"/></svg> 1 s</span></div><span class="lcd" data-t="AT V0-35"></span><figcaption>Yüklü yazılımın sürümü.</figcaption></figure>
+    <figure class="fr"><div class="act"><span class="ico"><svg><use href="#i-wait"/></svg> 1 s</span></div><span class="lcd" data-t="AT V0-36"></span><figcaption>Yüklü yazılımın sürümü.</figcaption></figure>
     <figure class="fr"><div class="act"><span class="ico"><svg><use href="#i-wait"/></svg> 1 s</span></div><span class="lcd" data-t="PN935070"></span><figcaption>Parça numarası, ardından <span class="lcdtxt">SN</span> seri numarası.</figcaption></figure>
     <figure class="fr"><div class="act"><span class="ico"><svg><use href="#i-wait"/></svg> 2 s</span></div><span class="lcd" data-t="KANAL 01" data-c="01"></span><figcaption>Hazır. Kanal adı ve numarası.</figcaption></figure>
   </div>
@@ -676,7 +676,7 @@ footer.foot .wrap { padding-block: 28px 36px; display: flex; flex-wrap: wrap; ga
   <p>Telsiz bandına göre frekansı kendisi seçer. Aşağıda “APRS frekansı” bu frekans demektir.</p>
 
   <h3>Hazırlık: çağrı işareti ve konum</h3>
-  <p>APRS bilgileri programlama sayfasında (3. adım, <b>APRS</b> sekmesi) girilir ve telsize yazılır:</p>
+  <p>APRS bilgileri programlama sayfasında (4. adım, <b>APRS</b> sekmesi) ya da EEPROM düzenleyicide girilir ve telsize yazılır:</p>
   <div class="tbl"><table>
     <thead><tr><th>Alan</th><th>Örnek</th><th>Not</th></tr></thead>
     <tbody>
@@ -684,6 +684,8 @@ footer.foot .wrap { padding-block: 28px 36px; display: flex; flex-wrap: wrap; ga
       <tr><td>Simge</td><td><code>/</code> <code>&gt;</code> (araç)</td><td>Haritada görünecek simge</td></tr>
       <tr><td>Enlem / boylam</td><td><code>40.84383</code> <code>31.15650</code></td><td>Ondalık derece ya da derece-dakika</td></tr>
       <tr><td>Gönderim aralığı</td><td><code>600</code> s</td><td>Otomatik konum paketi için. En az 10 s, 0 = kapalı</td></tr>
+      <tr><td>Hız kademeleri</td><td><code>70</code> km/h: <code>90</code> s</td><td>En çok 4. GPS hızı bu değere ulaşınca kullanılacak aralık (aşağıda, “GPS ile konum”)</td></tr>
+      <tr><td>Mesafe</td><td><code>5</code> km</td><td>Son gönderilen konumdan bu kadar uzaklaşınca paket gider. 0 = kapalı</td></tr>
       <tr><td>Yorum</td><td><code>Düzce</code></td><td>Paketin sonuna eklenen kısa metin</td></tr>
       <tr><td>Çalışma</td><td>TR · DG · IG</td><td>Menüdeki üç ayarın başlangıç değeri</td></tr>
     </tbody>
@@ -801,8 +803,8 @@ TB2XYZ&gt;APRS,TA7W-7*,WIDE2-1:&gt;Selam</pre>
   <h3>GPS ile konum</h3>
   <p>Seri porta NMEA çıkışlı bir GPS bağlarsanız (bağlantı: <a href="#gps">sonraki bölüm</a>) telsiz konumunu GPS'ten alır:</p>
   <ol class="steps">
-    <li><div>GPS'i bağlayın ve APRS ekranına girin.</div></li>
-    <li><div>Geçerli konum gelince ekranda <span class="lcdtxt">APRS</span> yerine <span class="lcdtxt">GPS </span> yazar. Konum dakikada bir güncellenir.</div></li>
+    <li><div>GPS'i bağlayın ve APRS ekranına girin. (Normal kanalda çalışan izleyici de, APRS TR açık, DG ve IG kapalıyken, GPS'i kullanır.)</div></li>
+    <li><div>Geçerli konum gelince ekranda <span class="lcdtxt">APRS</span> yerine <span class="lcdtxt">GPS </span> yazar. Konum yaklaşık 5 saniyede bir güncellenir.</div></li>
     <li><div>GPS bir dakika boyunca geçerli konum vermezse telsiz programlanmış konuma döner.</div></li>
   </ol>
   <div class="sb">
@@ -810,6 +812,34 @@ TB2XYZ&gt;APRS,TA7W-7*,WIDE2-1:&gt;Selam</pre>
     <figure class="fr"><div class="act"><span class="ico"><svg><use href="#i-gps"/></svg> fix</span></div><span class="lcd" data-t="GPS  AKT" data-c="01"></span><figcaption>Konum GPS'ten alınıyor.</figcaption></figure>
     <figure class="fr tx"><div class="act">[PTT]</div><span class="lcd" data-t="GPS  TX" data-c="01" data-tx="1"></span><figcaption>Paket GPS konumuyla gidiyor.</figcaption></figure>
   </div>
+
+  <h3>Hıza ve mesafeye göre gönderim</h3>
+  <p>APRS TR açık ve GPS bağlıyken telsiz aracın hızını da GPS'ten okur ve gönderim sıklığını ona göre seçer. Ayarlar programlama sayfasının <b>APRS</b> sekmesindedir; <b>Örnek kademeler</b> düğmesi aşağıdaki tabloyu doldurur:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Hız</th><th>Gönderim</th></tr></thead>
+    <tbody>
+      <tr><td>10 km/h altı, ya da GPS yok</td><td>asıl gönderim aralığı (ör. 600 s)</td></tr>
+      <tr><td>10 km/h ve üstü</td><td>180 s</td></tr>
+      <tr><td>40 km/h ve üstü</td><td>120 s</td></tr>
+      <tr><td>70 km/h ve üstü</td><td>90 s</td></tr>
+      <tr><td>100 km/h ve üstü</td><td>60 s</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><b>Mesafe:</b> son gönderdiğiniz konumdan kuş uçuşu 5 km (ayarlanabilir) uzaklaşınca aralık dolmadan paket gider. Elle gönderilen paket de mesafeyi baştan başlatır.</li>
+    <li>Kanal boşluğu yine beklenir: APRS ekranında ilk boşluk, normal kanalda (arka planda) 30 saniye sessizlik. Arka planda 60 s'lik kademe bu yüzden en az 90 saniyede bir gönderir.</li>
+    <li>Asıl gönderim aralığı 0 ise otomatik gönderim tümüyle kapalıdır; hız ve mesafe kuralları da çalışmaz.</li>
+    <li>Ayar hiç yazılmamışsa hız kademesi yoktur, mesafe 5 km'dir.</li>
+  </ul>
+
+  <h3>Simülatörde deneme: araç sekmesi</h3>
+  <p>Ayarları yola çıkmadan web simülatöründe deneyebilirsiniz (barisdinc.github.io/ASELSAN_4000). <b>Araç (GPS)</b> sekmesinde yollar boyunca giden bir araç, telsizin seri portuna bağlı bir GPS gibi saniyede bir konum ve hız gönderir.</p>
+  <ol class="steps">
+    <li><div><b>Araç (GPS)</b> sekmesini açın, bir rota seçin (ya da <b>Haritadan rota seç</b> ile başlangıç ve varışa tıklayıp <b>Rotayı bul</b>).</div></li>
+    <li><div><b>Telsizi tracker olarak ayarla</b>: yalnız simülatörün hafızası değişir (APRS TR açık, aralık yoksa 300 s, örnek hız kademeleri).</div></li>
+    <li><div><b>GPS'i bağla ve sür</b>. Hızı yolun hızı, katı ya da sabit seçebilir, aracı durdurabilir, uyduları ya da kabloyu kesebilirsiniz.</div></li>
+    <li><div>Telsizin gönderdiği her paket haritada kırmızı nokta olarak ve listede (önceki paketten süre, mesafe, hız) görünür. Beklemeyi kısaltmak için üstten simülasyon hızını 4× ya da “en hızlı” yapın.</div></li>
+  </ol>
 </section>
 
 <!-- 11 -->
@@ -988,7 +1018,7 @@ TB2XYZ&gt;APRS,TA7W-7*,WIDE2-1:&gt;Selam</pre>
 <footer class="foot">
   <div class="wrap">
     <div class="logo"><svg class="mark" style="width:40px;height:40px"><use href="#logo-mark"/></svg><span class="word"><b style="font-size:24px"><i>y</i>ATOLYE</b><span>telsiz yazılım atölyesi</span></span></div>
-    <div>Kullanım kılavuzu · yazılım <b>AT V0-35</b> · 08.11.2026<br>Kaynak ve güncel sürüm: github.com/barisdinc/ASELSAN_4000</div>
+    <div>Kullanım kılavuzu · yazılım <b>AT V0-36</b> · 29.11.2026<br>Kaynak ve güncel sürüm: github.com/barisdinc/ASELSAN_4000</div>
   </div>
 </footer>
 

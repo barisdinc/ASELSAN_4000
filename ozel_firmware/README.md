@@ -301,11 +301,27 @@ Ayar EEPROM 0x733'te: `$A0` | bit 0 TR, bit 1 DG, bit 2 IG (APRS bölümünün s
 VFO kancası bu sırada VFO modunu bitirmez. APRS ekranındayken (144,800) tracker beacon süresi dolunca kanalın ilk boşluğunda gönderir. DG açıkken kendi paketlerimizin hedefi (cihaz tipi) `APATAR`, değilken `APIZCI`. APRS ekranı `APRS AKT`. RAM: `ARKA_DURUM` $0131; sayaçlar APRS ekranınınkiler.
 
 **GPS (`ornekler/gps.inc`, AT V0-26).** Seri porta (programlama kablosu, 9600 8N1) bağlı bir GPS alıcısı `$GPRMC` (`$GNRMC` …) gönderirse:
-- APRS ekranındayken dakikada bir sonraki geçerli (durum `A`) RMC cümlesinin enlem / boylamı alınır (APRS biçiminde, `DDMM.mmN` / `DDDMM.mmE`); tracker ve PTT paketleri EEPROM'daki konum yerine bunu kullanır. Ekranda `APRS` yerine `GPS` (`GPS  OK`, `GPS  PTT`).
-- GPS konumu yokken her saniye denenir. Bir dakika içinde geçerli cümle gelmezse GPS konumu bırakılır, EEPROM konumuna dönülür.
-- Alma kesmesine (0x01948B) kanca: bayt firmware'e aynen gider (servis protokolü etkilenmez), ayrıca küçük bir ayrıştırıcıdan geçer (yalnız istenince tampona yazar). RAM: APRS tamponunun arkası $07CC–$07DF (tampon 140 bayta indi), $04EF.
+- APRS ekranında ve arka plan tracker'ında ~5 s'de bir (AT V0-36; önce dakikada bir) sonraki geçerli (durum `A`) RMC cümlesinin enlem / boylam / hız alanları alınır; tracker ve PTT paketleri EEPROM'daki konum yerine bu konumu kullanır. Ekranda `APRS` yerine `GPS` (`GPS  OK`, `GPS  PTT`).
+- GPS konumu yokken her cümle denenir. Bir dakika içinde geçerli cümle gelmezse GPS konumu bırakılır, EEPROM konumuna dönülür.
+- Alma kesmesine (0x01948B) kanca: bayt firmware'e aynen gider (servis protokolü etkilenmez), ayrıca küçük bir ayrıştırıcıdan geçer (yalnız istenince, kendi alanına yazar). Cümle tamamlanınca ana döngü konumu ikili biçime (0,01 dakika) çevirir; paket yarım ya da silinmiş konumla kurulmaz. RAM: APRS tamponunun arkası $07CC–$07E0 (tampon 140 bayt), $056C–$056F, $05A4–$05A5, $04EF.
 - GPS ile programlama aynı kabloyu kullanır: programlarken GPS'i çıkarın.
 - Telsizin seri hatları RS232 seviyesindedir. RS232 çıkışlı GPS doğrudan bağlanır; TTL (3,3 V / 5 V) GPS modülü araya bir TTL→RS232 dönüştürücüyle (MAX3232) bağlanır. Telsizin Tx ucu TTL girişlere doğrudan bağlanmamalı. Bağlantı çizimleri: `kilavuz/` GPS bölümü.
+
+**Hıza ve yer değişimine göre gönderim (`ornekler/aprs_hiz.inc`, AT V0-36).** APRS TR açık ve GPS konumu geçerliyken (APRS ekranında ve arka planda):
+- Aralık GPS hızından seçilir: ulaşılan en yüksek hız kademesinin aralığı; en düşüğünün altında ve GPS yokken asıl aralık (0x702). Aralıklar en az 10 s.
+- Son gönderilen paketin konumundan ayarlı mesafe kadar (kuş uçuşu) uzaklaşılınca aralık beklenmez. Art arda iki GPS konumu uzakta olmalı (tek bozuk cümle paket göndertmez), son paketten en az 10 s geçmeli. Elle (PTT, 1 uzun) gönderilen paket de mesafeyi sıfırlar. Paket GPS'siz gittiyse başlangıç ilk GPS konumudur.
+- Kanal boşluğu kuralları değişmez: APRS ekranında ilk boşluk, arka planda 30 s sessizlik. Arka planda 60 s'lik kademe bu yüzden en az 90 s'de bir gönderir.
+- Asıl aralık 0 ise bunlar da kapalı. Yalnız DG açıkken uygulanmaz.
+- Yeni GPS konumunda (~5 s) değerlendirilir; kanalda sinyal varken ve gönderirken değil.
+
+| EEPROM | İçerik | Varsayılan (bölüm geçersizse) |
+|---|---|---|
+| 0x734 | `H` | |
+| 0x735 (2) | mesafe, 0,1 km, büyük uçlu (0 = kapalı, en çok 999) | 50 (5 km) |
+| 0x737 (12) | 4 × hız km/h (0 = boş) + aralık s (2, büyük uçlu), hıza göre sıralı | boş |
+| 0x743 | (`5A` + 0x734..0x742) alt baytı | |
+
+`p4000.js`: `hizGet`, `hizSet`; APRS sayfasında "GPS hızına ve mesafeye göre". RAM: `REF_EN` $07DB–$07E0 (son paketin konumu), `HZ_DURUM` $056F, `HZ_ARALIK` $05A4; ayar RAM'de tutulmaz.
 
 **Digipeater (`ornekler/aprs_digi.inc`, AT V0-25).** APRS DG açıkken, APRS ekranında duyulan her geçerli paketin yolundaki ilk tekrarlanmamış (H biti 0) adrese bakılır:
 

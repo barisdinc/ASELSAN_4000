@@ -46,10 +46,10 @@ ORNEK_SRC := ../ozel_firmware/ornekler/menu_altyapi.inc tools/a77.py tools/yama.
 ../ozel_firmware/YA4000S_OYUN.HEX: ../YA4000S.HEX ../ozel_firmware/ornekler/oyun.asm ../ozel_firmware/ornekler/oyun.inc ../ozel_firmware/ornekler/hesap.inc ../ozel_firmware/ornekler/sayi_ters.inc $(ORNEK_SRC)
 	$(PY) tools/yama.py ../YA4000S.HEX $@ ../ozel_firmware/ornekler/oyun.asm -l ../ozel_firmware/ornekler/oyun.lst --surum ../ozel_firmware/surum.json
 
-../ozel_firmware/YA4000S_FREKANS.HEX: ../YA4000S.HEX ../ozel_firmware/ornekler/frekans.asm ../ozel_firmware/ornekler/frekans.inc ../ozel_firmware/ornekler/aprs.inc ../ozel_firmware/ornekler/aprs_rx.inc ../ozel_firmware/ornekler/secmeli_kaldir.inc ../ozel_firmware/ornekler/tarama_tks.inc ../ozel_firmware/ornekler/aprs_seri.inc ../ozel_firmware/ornekler/yazici_kaldir.inc ../ozel_firmware/ornekler/ozellik_kaldir.inc ../ozel_firmware/ornekler/dil_kaldir.inc ../ozel_firmware/ornekler/aprs_detay.inc ../ozel_firmware/ornekler/aprs_ayar.inc ../ozel_firmware/ornekler/aprs_digi.inc ../ozel_firmware/ornekler/gps.inc ../ozel_firmware/ornekler/aprs_arka.inc ../ozel_firmware/ornekler/tus_guc.inc ../ozel_firmware/ornekler/parola_rssi_kaldir.inc ../ozel_firmware/ornekler/kanal_kayit.inc $(ORNEK_SRC)
+../ozel_firmware/YA4000S_FREKANS.HEX: ../YA4000S.HEX ../ozel_firmware/ornekler/frekans.asm ../ozel_firmware/ornekler/frekans.inc ../ozel_firmware/ornekler/aprs.inc ../ozel_firmware/ornekler/aprs_rx.inc ../ozel_firmware/ornekler/secmeli_kaldir.inc ../ozel_firmware/ornekler/tarama_tks.inc ../ozel_firmware/ornekler/aprs_seri.inc ../ozel_firmware/ornekler/yazici_kaldir.inc ../ozel_firmware/ornekler/ozellik_kaldir.inc ../ozel_firmware/ornekler/dil_kaldir.inc ../ozel_firmware/ornekler/aprs_detay.inc ../ozel_firmware/ornekler/aprs_ayar.inc ../ozel_firmware/ornekler/aprs_digi.inc ../ozel_firmware/ornekler/gps.inc ../ozel_firmware/ornekler/aprs_arka.inc ../ozel_firmware/ornekler/aprs_hiz.inc ../ozel_firmware/ornekler/tus_guc.inc ../ozel_firmware/ornekler/parola_rssi_kaldir.inc ../ozel_firmware/ornekler/kanal_kayit.inc $(ORNEK_SRC)
 	$(PY) tools/yama.py ../YA4000S.HEX $@ ../ozel_firmware/ornekler/frekans.asm -l ../ozel_firmware/ornekler/frekans.lst --surum ../ozel_firmware/surum.json
 
-../ozel_firmware/YA4000S_FREKANS_YATOLYE.HEX: ../YA4000S.HEX ../ozel_firmware/ornekler/frekans_yatolye.asm ../ozel_firmware/ornekler/acilis_yatolye.inc ../ozel_firmware/ornekler/frekans.asm ../ozel_firmware/ornekler/frekans.inc ../ozel_firmware/ornekler/aprs.inc ../ozel_firmware/ornekler/aprs_rx.inc ../ozel_firmware/ornekler/secmeli_kaldir.inc ../ozel_firmware/ornekler/tarama_tks.inc ../ozel_firmware/ornekler/aprs_seri.inc ../ozel_firmware/ornekler/yazici_kaldir.inc ../ozel_firmware/ornekler/ozellik_kaldir.inc ../ozel_firmware/ornekler/dil_kaldir.inc ../ozel_firmware/ornekler/aprs_detay.inc ../ozel_firmware/ornekler/aprs_ayar.inc ../ozel_firmware/ornekler/aprs_digi.inc ../ozel_firmware/ornekler/gps.inc ../ozel_firmware/ornekler/aprs_arka.inc ../ozel_firmware/ornekler/tus_guc.inc ../ozel_firmware/ornekler/parola_rssi_kaldir.inc ../ozel_firmware/ornekler/kanal_kayit.inc $(ORNEK_SRC)
+../ozel_firmware/YA4000S_FREKANS_YATOLYE.HEX: ../YA4000S.HEX ../ozel_firmware/ornekler/frekans_yatolye.asm ../ozel_firmware/ornekler/acilis_yatolye.inc ../ozel_firmware/ornekler/frekans.asm ../ozel_firmware/ornekler/frekans.inc ../ozel_firmware/ornekler/aprs.inc ../ozel_firmware/ornekler/aprs_rx.inc ../ozel_firmware/ornekler/secmeli_kaldir.inc ../ozel_firmware/ornekler/tarama_tks.inc ../ozel_firmware/ornekler/aprs_seri.inc ../ozel_firmware/ornekler/yazici_kaldir.inc ../ozel_firmware/ornekler/ozellik_kaldir.inc ../ozel_firmware/ornekler/dil_kaldir.inc ../ozel_firmware/ornekler/aprs_detay.inc ../ozel_firmware/ornekler/aprs_ayar.inc ../ozel_firmware/ornekler/aprs_digi.inc ../ozel_firmware/ornekler/gps.inc ../ozel_firmware/ornekler/aprs_arka.inc ../ozel_firmware/ornekler/aprs_hiz.inc ../ozel_firmware/ornekler/tus_guc.inc ../ozel_firmware/ornekler/parola_rssi_kaldir.inc ../ozel_firmware/ornekler/kanal_kayit.inc $(ORNEK_SRC)
 	$(PY) tools/yama.py ../YA4000S.HEX $@ ../ozel_firmware/ornekler/frekans_yatolye.asm -l ../ozel_firmware/ornekler/frekans_yatolye.lst --surum ../ozel_firmware/surum.json
 
 ozel: ../ozel_firmware/YA4000S_MERHABA.HEX $(ORNEKLER)
@@ -87,6 +87,10 @@ test-sayac:
 test-p4000:
 	cd sim && $(JSRUN) test_p4000.js $(JSSEP) $(P4000_DOSYA)
 
+# simülatördeki araç / GPS benzetimi (arac.js, rotalar.js), firmware ile
+test-arac:
+	cd sim && $(JSRUN) test_arac.js $(JSSEP) ../../ozel_firmware/YA4000S_FREKANS_YATOLYE.HEX
+
 test-sim:
 	cd sim && $(JSRUN) selftest.js $(JSSEP) ../$(HEX)
 
@@ -117,5 +121,5 @@ test-clean:
 	    tones.c tone_tables.c ../$(LIFTED)/[a-z]*.c && ./test/test_tones
 	cd $(CLEAN) && $(CC) -std=c99 -O1 -Wall $(TESTDEF) -o test/test_synth test/test_synth.c synth.c && ./test/test_synth
 
-.PHONY: all lift tables build test test-runtime test-boot test-funcs test-clean sim test-sim ozel test-a77 test-ozel
+.PHONY: test-arac all lift tables build test test-runtime test-boot test-funcs test-clean sim test-sim ozel test-a77 test-ozel
 

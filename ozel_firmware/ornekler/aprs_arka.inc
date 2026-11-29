@@ -50,8 +50,7 @@ ARKA_ISLE:
         BCS   AI_SIFIR
         JSR   AI_SAY
         CLM
-        LDA   A,AP_SANIYE
-        CMP   A,AP_ARALIK
+        JSR   HZ_DOLDU                  ; aralık (hıza göre) ya da mesafe (aprs_hiz.inc)
         SEM
         BCC   AI_SONJ
         LDM   #1,ARKA_DURUM
@@ -205,6 +204,10 @@ AK_HAYIR:
 ; AP_FARK x 32 ms -> AP_MS / AP_SANIYE; her saniye GPS (M = 1)
 AI_SAY:
         .ASSUME M=1,X=0
+        CLM
+        LDA   A,$03,S                   ; ARKA_ISLE'nin yığınındaki çerçeve (GPS_SANIYE için)
+        STA   A,AR_D
+        SEM
         LDA   A,AP_FARK
         BEQ   AIS_SON
         STA   A,AP_T2
@@ -216,9 +219,11 @@ AIS_1:   LDA   A,AP_MS
         BCC   AIS_2
         SBC   A,#1000
         INC   AP_SANIYE
+        STA   A,AP_MS                   ; (GPS_SANIYE A'yı bozar)
         SEM
         JSR   GPS_SANIYE
         CLM
+        LDA   A,AP_MS
 AIS_2:   STA   A,AP_MS
         SEM
         DEC   AP_T2

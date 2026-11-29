@@ -512,6 +512,7 @@ function wsTarget() {
   if (ws.src === 'p40' && ws.base !== 'telsiz') {
     const t = P4000.fromP40(P4000.toP40(ws.work), eeData).ee;
     if (P4000.aprsGecerli(ws.work)) t.set(ws.work.slice(P4000.APRS0, P4000.APRS0 + P4000.APRS_UZ + 2), P4000.APRS0);
+    if (P4000.hizGecerli(ws.work)) t.set(ws.work.slice(P4000.HIZ0, P4000.HIZ0 + P4000.HIZ_UZ), P4000.HIZ0);
     return P4000.fixSums(t);
   }
   return P4000.fixSums(ws.work.slice());
@@ -840,14 +841,16 @@ if (location.hash === '#otomatik-test-aprs') (async () => {
   $('wsP4').querySelector('[data-pg=aprs]').click();
   const setv = (k, v) => { const i = $('wsP4').querySelector('[data-aprs=' + k + ']'); i.value = v; i.onchange(); };
   setv('cagri', 'ta7w-7'); setv('yorum', 'Düzce 73!'); setv('aralik', '120');
+  const seth = (k, v) => { const i = $('wsP4').querySelector('[data-hiz=' + k + ']'); i.value = v; i.onchange(); };
+  $('wsP4').querySelector('[data-hiz-cmd=ornek]').click(); seth('mesafe', '7,5'); seth('h0', '15'); seth('a3', '45');
   const sel = $('wsP4').querySelector('[data-aprs=simge]'); sel.value = '/>'; sel.onchange();
   const paket = $('wsP4').textContent.includes('TA7W-7>APIZCI,WIDE2-2:!3955.52N/03250.22E>');
   window.confirm = () => true;
   $('eeDl').querySelector('a').click();
   $('wsC1').checked = true; wsState();
   $('wsWrite').click(); await until(() => !busy);
-  const a = P4000.aprsGet(port.b.eeprom.mem);
-  const ok = paket && a.gecerli && a.cagri === 'TA7W-7' && a.yorum === 'Düzce 73!' && a.aralik === 120 && a.kod === '>' && /EEPROM yazıldı/.test($('wsResult').textContent);
+  const a = P4000.aprsGet(port.b.eeprom.mem), hz = P4000.hizGet(port.b.eeprom.mem);
+  const ok = paket && a.gecerli && a.cagri === 'TA7W-7' && a.yorum === 'Düzce 73!' && a.aralik === 120 && a.kod === '>' && hz.gecerli && hz.mesafe === 7.5 && hz.kademe.map(k => k.hiz + ':' + k.aralik).join(' ') === '15:180 40:120 70:90 100:45' && /EEPROM yazıldı/.test($('wsResult').textContent);
   document.body.dataset.test = ok ? 'bitti' : 'hata paket=' + paket + ' ' + JSON.stringify(a) + ' ' + $('wsResult').textContent;
 })();
 /* yukle.html#otomatik-test-p40: bağlanmadan bir P4000 kütüğü aç, sonra telsizi oku ve kütüğü

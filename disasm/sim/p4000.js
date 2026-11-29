@@ -487,6 +487,38 @@ function aprsAyarSet(ee, o) {
   ee[APRS_AYAR] = 0xA0 | (v.tr ? 1 : 0) | (v.dg ? 2 : 0) | (v.ig ? 4 : 0);
   return ee;
 }
+/* Hıza ve yer değişimine göre gönderim (özel firmware aprs_hiz.inc, AT V0-36): 0x734..0x743, APRS
+ * bölümünün sağlamasına girmez. +0 'H', +1 mesafe 0,1 km (büyük uçlu; 0 kapalı), +3 4 x { hız km/h
+ * (0: boş), aralık s (büyük uçlu) } hıza göre sıralı, +15 ($5A + +0..+14) alt baytı.
+ * Geçersizse firmware varsayılanı: 5 km, kademe yok. */
+const HIZ0 = 0x734, HIZ_UZ = 16, HIZ_N = 4, HIZ_VARSAYILAN = { mesafe: 5, kademe: [] };
+const HIZ_ORNEK = [{ hiz: 10, aralik: 180 }, { hiz: 40, aralik: 120 }, { hiz: 70, aralik: 90 }, { hiz: 100, aralik: 60 }];
+function hizTopla(ee) { return (sum(ee, HIZ0, HIZ_UZ - 1) + 0x5A) & 0xFF; }
+function hizGecerli(ee) { return ee[HIZ0] === 0x48 && ee[HIZ0 + HIZ_UZ - 1] === hizTopla(ee); }
+function hizGet(ee) {
+  if (!hizGecerli(ee)) return { gecerli: false, mesafe: HIZ_VARSAYILAN.mesafe, kademe: [] };
+  const kademe = [];
+  for (let i = 0; i < HIZ_N; i++) { const a = HIZ0 + 3 + 3 * i; if (ee[a]) kademe.push({ hiz: ee[a], aralik: ee[a + 1] << 8 | ee[a + 2] }); }
+  return { gecerli: true, mesafe: Math.min(999, ee[HIZ0 + 1] << 8 | ee[HIZ0 + 2]) / 10, kademe };
+}
+/* kademe: [{ hiz, aralik }] en çok 4; ikisi de boş olanlar atılır, hıza göre sıralanır */
+function hizSet(ee, o) {
+  const v = Object.assign(hizGet(ee), o), say = x => { const n = parseFloat(String(x === undefined || x === null || x === '' ? 0 : x).replace(',', '.')); if (isNaN(n)) throw new Error('Sayı anlaşılamadı: "' + x + '"'); return n; };
+  const mesafe = Math.round(say(v.mesafe) * 10);
+  if (mesafe < 0 || mesafe > 999) throw new Error('Mesafe 0..99,9 km (0 = kapalı)');
+  const k = v.kademe.map(x => ({ hiz: say(x.hiz), aralik: say(x.aralik) })).filter(x => x.hiz || x.aralik).sort((a, b) => a.hiz - b.hiz);
+  if (k.length > HIZ_N) throw new Error('En çok ' + HIZ_N + ' hız kademesi');
+  k.forEach((x, i) => {
+    if (x.hiz !== Math.round(x.hiz) || x.hiz < 1 || x.hiz > 250) throw new Error('Hız 1..250 km/h (tam sayı) olmalı');
+    if (x.aralik !== Math.round(x.aralik) || x.aralik < 10 || x.aralik > 65535) throw new Error('Hız kademesinin aralığı 10..65535 saniye olmalı');
+    if (i && k[i - 1].hiz === x.hiz) throw new Error(x.hiz + ' km/h iki kez girilmiş');
+  });
+  ee.fill(0, HIZ0, HIZ0 + HIZ_UZ);
+  ee[HIZ0] = 0x48; ee[HIZ0 + 1] = mesafe >> 8; ee[HIZ0 + 2] = mesafe & 0xFF;
+  k.forEach((x, i) => { const a = HIZ0 + 3 + 3 * i; ee[a] = x.hiz; ee[a + 1] = x.aralik >> 8; ee[a + 2] = x.aralik & 0xFF; });
+  ee[HIZ0 + HIZ_UZ - 1] = hizTopla(ee);
+  return ee;
+}
 /* firmware'in göndereceği paket (metin; yorumun baytları Latin-1 olarak, afsk.js gibi) */
 function aprsPaket(ee) {
   const a = aprsGet(ee), yb = a.gecerli ? (() => { const b = []; for (let i = 0; i < APRS_YORUM && ee[APRS0 + 36 + i]; i++) b.push(ee[APRS0 + 36 + i]); return b; })() : utf8(a.yorum);
@@ -603,6 +635,14 @@ function pageHtml(id, ee, ro, chPage) {
         frame('Konum', rw('Enlem', inp('enlem', a.enlem, 10) + de(a.enlem), '3955.52N, 39 55.52 N ya da 39.92533. 0x6F0') +
           rw('Boylam', inp('boylam', a.boylam, 10) + de(a.boylam), '03250.22E, 32 50.22 E ya da 32.837. 0x6F8')) +
         frame('Otomatik gönderim', rw('Aralık (s)', inp('aralik', a.aralik || '', 6), '0 ya da boş: kapalı; en az 10 s. APRS ekranında kanalın ilk boşluğunda; yalnız TR açıkken (DG, IG kapalı) normal kanalda da: süre dolunca 30 s boşlukta APRS frekansına (VHF 144,800 / UHF 432,500) geçip gönderir. 0x702') ) +
+        (() => { const z = hizGet(ee), al = (id, v, sz) => '<input type="text" class="mono" size="' + sz + '" data-hiz="' + id + '" value="' + esc(v) + '"' + dis + '>';
+          let s = '';
+          for (let i = 0; i < HIZ_N; i++) { const k = z.kademe[i] || { hiz: '', aralik: '' };
+            s += rw('Kademe ' + (i + 1), al('h' + i, k.hiz, 4) + ' km/h ve üstü: ' + al('a' + i, k.aralik, 6) + ' s', 'ikisini de boş bırakın: kullanılmaz. 0x' + hex3(HIZ0 + 3 + 3 * i)); }
+          return frame('GPS hızına ve mesafeye göre (TR açık, GPS bağlı)',
+            '<p class="note" style="margin:0 0 6px">' + (z.kademe.length ? 'En düşük kademenin altında' : 'Kademe yokken') + ' ve GPS yokken yukarıdaki asıl aralık geçerlidir' + (a.aralik ? ' (' + a.aralik + ' s).' : '. <b>Asıl aralık 0: otomatik gönderim (bu kurallar da) kapalı.</b>') + (z.gecerli ? '' : ' Bölüm yazılmamış: firmware 5 km kuralını kullanır, hız kademesi yok.') + '</p>' + s +
+            rw('Mesafe (km)', al('mesafe', z.mesafe ? String(z.mesafe).replace('.', ',') : '0', 5), 'son gönderilen konumdan bu kadar (kuş uçuşu) uzaklaşınca aralık beklenmeden gönderilir; 0 = kapalı, en çok 99,9. 0x735') +
+            (ro ? '' : '<div class="p4-row"><button data-hiz-cmd="ornek">Örnek kademeler</button><button data-hiz-cmd="sil">Kademeleri sil</button></div>')); })() +
         (() => { const y = aprsAyarGet(ee), cb = (k, l, t) => rw(l, '<input type="checkbox" data-aprs-ayar="' + k + '"' + (y[k] ? ' checked' : '') + dis + '>', t);
           return frame('Çalışma (telsizde APRS TR / DG / IG)', cb('tr', 'Tracker (TR)', 'aralıkta otomatik konum paketi. 0x733 bit 0') +
             cb('dg', 'Digipeater (DG)', 'duyulan paketleri tekrarla (WIDE1-1, WIDEn-N). 0x733 bit 1') +
@@ -656,6 +696,17 @@ function render(el, ee, opt) {
     } catch (e) { alert('APRS: ' + e.message); render(el, ee, opt); }
   });
   el.querySelectorAll('[data-aprs-ayar]').forEach(inp => inp.onchange = () => { aprsAyarSet(ee, { [inp.dataset.aprsAyar]: inp.checked }); done('APRS'); });
+  el.querySelectorAll('[data-hiz]').forEach(inp => inp.onchange = () => {
+    const al = k => el.querySelector('[data-hiz=' + k + ']').value.trim(), kademe = [];
+    for (let i = 0; i < HIZ_N; i++) kademe.push({ hiz: al('h' + i), aralik: al('a' + i) });
+    /* kademenin yalnız bir kutusu dolu: öbürü girilene kadar bekle, boş olanı işaretle */
+    const yarim = kademe.map(x => !x.hiz !== !x.aralik);
+    for (let i = 0; i < HIZ_N; i++) for (const p of ['h', 'a']) { const e = el.querySelector('[data-hiz=' + p + i + ']'); e.style.outline = yarim[i] && !e.value.trim() ? '2px solid #c0392b' : ''; }
+    if (inp.dataset.hiz !== 'mesafe' && yarim.some(Boolean)) return;
+    try { hizSet(ee, inp.dataset.hiz === 'mesafe' ? { mesafe: al('mesafe') } : { mesafe: al('mesafe'), kademe }); done('APRS hız'); }
+    catch (e) { alert('APRS hız: ' + e.message); render(el, ee, opt); }
+  });
+  el.querySelectorAll('[data-hiz-cmd]').forEach(b => b.onclick = () => { hizSet(ee, { kademe: b.dataset.hizCmd === 'ornek' ? HIZ_ORNEK : [] }); done('APRS hız'); });
   el.querySelectorAll('[data-aprs-cmd]').forEach(b => b.onclick = () => {
     if (b.dataset.aprsCmd === 'varsayilan') aprsSet(ee, APRS_VARSAYILAN);
     else ee.fill(0xFF, APRS0, APRS0 + APRS_UZ + 2);
@@ -693,7 +744,8 @@ function injectCss(doc) {
 
 const api = { FIELDS, PAGES, SUMS, TCS_HZ, get, set, getBits, setBits, channel, setChannel, xshift, base, checkSums, fixSums,
   toP40, fromP40, p40Base, parseIni, dec1254, render, injectCss, telsizTipi, donanimTipi, bandText, where, TABAN_AILE, frekYerleri, tabanSinir, rebase,
-  APRS0, APRS_UZ, APRS_VARSAYILAN, aprsGet, aprsSet, aprsGecerli, aprsFix, aprsKonum, aprsPaket, utf8, APRS_AYAR, aprsAyarGet, aprsAyarSet };
+  APRS0, APRS_UZ, APRS_VARSAYILAN, aprsGet, aprsSet, aprsGecerli, aprsFix, aprsKonum, aprsPaket, utf8, APRS_AYAR, aprsAyarGet, aprsAyarSet,
+  HIZ0, HIZ_UZ, HIZ_ORNEK, hizGet, hizSet, hizGecerli };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 root.P4000 = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
