@@ -409,6 +409,7 @@ RIS_LCD: CLM
         PLA
 RIS_SON: SEM
         JSR   DG_ZAMAN                  ; aprs_digi.inc
+        JSR   TX_ISLE                   ; aprs_tx.inc: seri porttan gelen paket
         JSR   AR_SERI
         CLM
         RTS
