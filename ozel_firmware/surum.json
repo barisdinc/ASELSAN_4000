@@ -26,15 +26,15 @@
     },
     "YA4000S_FREKANS.HEX": {
       "major": 0,
-      "minor": 39,
-      "tarih": "2026-11-29",
-      "imza": "a05fcf246c6f88e2"
+      "minor": 41,
+      "tarih": "2026-12-04",
+      "imza": "1e7b91254771c425"
     },
     "YA4000S_FREKANS_YATOLYE.HEX": {
       "major": 0,
-      "minor": 36,
-      "tarih": "2026-11-29",
-      "imza": "fc07848fd6ec94e7"
+      "minor": 37,
+      "tarih": "2026-12-04",
+      "imza": "997565dc0e02f0ff"
     }
   }
 }

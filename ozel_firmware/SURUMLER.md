@@ -5,7 +5,7 @@ Aynı notlar sitede: [surumler.html](https://barisdinc.github.io/ASELSAN_4000/su
 
 ## yATOLYE özel firmware'i (`YA4000S_FREKANS_YATOLYE.HEX`)
 
-Güncel sürüm: **AT V0-36** (29.11.2026)
+Güncel sürüm: **AT V0-37** (04.12.2026)
 
 Orijinal YA4000S (AS V2-30) üzerine FREKANS (VFO) menüsü, APRS gönderme / alma, seçmeli çağrı kaldırıldı, açılışta 5 s yATOLYE.
 
@@ -19,6 +19,7 @@ Orijinal YA4000S (AS V2-30) üzerine FREKANS (VFO) menüsü, APRS gönderme / al
 - **APRS alma: duyulan istasyonlar** (AT V0-6 ile geldi): APRS menüsündeyken çözülen paketin gönderen çağrı işareti ~4 s ekranda. Son 8 istasyon listesi: * bir eskiye, # bir yeniye.
 - **APRS alma: istasyon konumu ve mesajı** (AT V0-22 ile geldi): Listede bir istasyon görünürken 's': enlem, boylam, mesaj (ilk 8 karakter), çağrı işareti sayfaları (8 s). Düz konum biçimleri; sıkıştırılmış ve Mic-E konumu çözülmez (Mic-E yorumu gösterilir).
 - **APRS alma: seri port çıkışı** (AT V0-18 ile geldi): Çözülen her paket UART0'a (programlama kablosu, 9600 8N1) TNC2 satırı olarak yazılır. 160 baytı aşan paketlerin bilgi alanı kesilir.
+- **Seri porttan APRS gönderme (TX:)** (AT V0-37 ile geldi): APRS ekranındayken seri porta gelen 'TX:<bilgi alanı>' satırı kendi çağrıyla (APIZCI,WIDE2-1) gönderilir; cevap TX:OK / TX:MESGUL / TX:HATA. Hava durumu, deprem nesnesi, telemetri, bülten gibi paketler bir bilgisayardan basılabilir. Bilgi alanı en çok 115 bayt.
 - **APRS'te sessiz hoparlör** (AT V0-7 ile geldi): APRS menüsündeyken bip, uyarı ve hoparlör kapalı; alma çözücüsü çalışmaya devam eder.
 - **APRS modunu hatırlama** (AT V0-4 ile geldi): Telsiz APRS menüsündeyken kapatılırsa açılışta yine APRS'te başlar (EEPROM 0x732).
 - **Tarama** (AT V0-16 ile geldi): Orijinal tarama (LIST menüsü + p tuşu) çalışır; TKS'li kanallarda ton için daha uzun bekleme (ASELSAN V2-51 / V2-54'ten).
@@ -28,6 +29,11 @@ Orijinal YA4000S (AS V2-30) üzerine FREKANS (VFO) menüsü, APRS gönderme / al
 - **VFO'yu hafıza kanalına kaydetme** (AT V0-33 ile geldi): VFO kuruluyken q ~1 s: KAYIT __, kanal numarası (1..99), s ile kaydet (TAMAM 05). Alma / gönderme frekansı, tonlar ve güç kanala yazılır; kanalın adı alma frekansı olur (145 5000). Başka tuş ya da 8 s bekleme iptal eder.
 
 ### Sürüm geçmişi
+
+#### AT V0-37 · 04.12.2026 · gerçek telsizde denendi
+
+- Yeni: Seri porttan APRS gönderme: APRS ekranındayken seri porta (9600 8N1) 'TX:<bilgi alanı>' satırı gelirse telsiz başına kendi çağrısını ve APIZCI,WIDE2-1 yolunu ekleyip paketi 144,800'de gönderir (ör. TX:@041530z4052.00N/03109.00E_310/004g015t048... hava durumu, TX:;290649-01*290649z3419.62N\02537.15EQM=3.8 ... deprem nesnesi). Bilgi alanı en çok 115 bayt, yazdırılabilir ASCII. Her satıra seriden cevap: TX:OK (gitti), TX:MESGUL (tampon doluydu, tekrar gönderin), TX:HATA (bozuk satır ya da verici açılmadı). Kanal doluyken bekler. Çağrı işareti dışarıdan verilemez.
+- Düzeltme: Otomatik konum gönderimi, verici kapanırken (bir digi ya da kendi paketinden hemen sonra) istenirse istek ~3 s bekleyip düşüyordu; yoğun digi trafiğinde beaconların bir kısmı gitmiyordu. İstek artık telsiz almaya dönüp kanal ~300 ms boş kaldıktan sonra kurulur; başlamış bir paketin üstüne de basılmaz.
 
 #### AT V0-36 · 29.11.2026 · yalnız simülatörde denendi
 

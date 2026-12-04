@@ -1456,6 +1456,7 @@ AP_OTO_ZAMAN:
         STA   A,AP_FARK
         LDA   A,TIK_32MS
         STA   A,AP_SONTIK
+        JSR   TX_SUKUT                  ; (TA2APL) aprs_tx.inc: kanal ne kadar süredir boş
         JSR   AP_HAZIR                  ; paket hazır değilse sayma
         BEQ   AOZ_H
         JMP   AOZ_SON
@@ -1471,11 +1472,11 @@ AOZ_SONJ:
         JMP   AOZ_SON
 AOZ_N:  CLM
         LDA   A,AP_ARALIK
-        BEQ   AOZ_SON
+        BEQ   AOZ_SONJ
         SEM
         LDA   A,AP_AYAR                 ; APRS TR ya da DG açık (aprs_ayar.inc); DG: digi konumu
         AND   A,#AYAR_TR|AYAR_DG
-        BEQ   AOZ_SON
+        BEQ   AOZ_SONJ
         BRA   AOZ_SAY
 AOZ_BEKLE:
         .ASSUME M=1,X=0
@@ -1516,8 +1517,17 @@ AOZ_2:  STA   A,AP_MS
 AOZ_DIGI:                               ; digi kararı / seri port yazımı sürüyorsa bekle (tampon
         .ASSUME M=1,X=0                 ; ortak); digi gönderim bekliyorsa (7) ikisi birlikte gider
         LDA   A,AR_Y_DURUM
-        BEQ   AOZ_ISTE
+        BEQ   AOZ_BOS
         CMP   A,#7
+        BNE   AOZ_SON
+        BRA   AOZ_ISTE
+AOZ_BOS:                                ; (TA2APL) yalnız almadayken (durum 2..3) iste: verici
+        LDA   A,RADYO_DURUM             ; kapanırken (>= 4) istek durum 8'de bekleyip ~3 s sonra
+        CMP   A,#2                      ; düşüyordu; RX'e dönünce hemen istenirse susturma biti
+        BCC   AOZ_SON                   ; henüz kurulmamış olabiliyor, başlayan paketin üstüne basıyordu
+        CMP   A,#4
+        BCS   AOZ_SON
+        LDA   A,TX_SUKUN                ; RX'te ~300 ms kanal boş kalmadan isteme
         BNE   AOZ_SON
 AOZ_ISTE:
         LDM   #0,AP_SIMDI
