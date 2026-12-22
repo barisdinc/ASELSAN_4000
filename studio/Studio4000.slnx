@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Studio4000.Core/Studio4000.Core.csproj" />
+    <Project Path="src/Studio4000.App/Studio4000.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Studio4000.Tests/Studio4000.Tests.csproj" />
+  </Folder>
+</Solution>

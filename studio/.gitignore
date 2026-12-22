@@ -1,0 +1,6 @@
+bin/
+obj/
+dist/
+release/
+!BUILD-ALL.cmd
+!Studio4000.App/

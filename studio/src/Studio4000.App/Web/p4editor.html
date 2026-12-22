@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P4000 düzenleyici · 4000 Studio</title>
+<style>
+/* renkler yukle.html'den */
+:root { --bg: #f3f2ee; --panel: #ffffff; --ink: #1d1f22; --muted: #5f636a; --line: #d6d4cc; --accent: #2f6fdb; --accent-ink: #fff; --bad: #c8372d; --good: #23843b; --warn: #a86c12;
+  --mono: "Cascadia Mono", Consolas, monospace; }
+:root[data-theme="dark"] { --bg: #17181b; --panel: #202227; --ink: #e6e6e3; --muted: #9a9ea6; --line: #3a3d45; --accent: #5b8ef0; --good: #4cc26a; --bad: #ef6a5e; --warn: #e0a64a; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--panel); color: var(--ink); font: 13.5px/1.45 "Segoe UI Variable Text", "Segoe UI", sans-serif; }
+body { padding: 12px 14px; }
+button, select, input { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 9px; }
+button { cursor: pointer; } button:hover:not(:disabled) { border-color: var(--muted); }
+input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.mono, code { font-family: var(--mono); }
+.note { color: var(--muted); font-size: 12.5px; }
+.ok { color: var(--good); } .bad { color: var(--bad); } .warn { color: var(--warn); }
+#empty { color: var(--muted); padding: 24px 4px; }
+::-webkit-scrollbar { width: 10px; height: 10px; } ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 5px; }
+</style>
+</head>
+<body>
+<div id="empty">Önce telsizden EEPROM'u okuyun ya da bir dosya açın.</div>
+<div id="p4"></div>
+<script src="m7700.js"></script>
+<script src="board.js"></script>
+<script src="p4000.js"></script>
+<script src="p4bridge.js"></script>
+</body>
+</html>
