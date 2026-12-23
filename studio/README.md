@@ -5,6 +5,8 @@ Simülatör ile yükleyicinin Windows hali. tek exe, kurulum yok, internet de is
 Simülatör `disasm/sim`'deki sayfanın aynısı, exe'ye oradan gömülüyor. Kopyası yok burada, orada ne değişirse derleyince buraya da gelir.
 Yükleyici tarafı C#, COM porttan konuşuyor telsizle. Chrome gerekmiyor yani.
 
+Nasıl kullanılır, ekran görüntüleriyle: [KILAVUZ.md](KILAVUZ.md)
+
 ## neler var
 
 - **Simülatör**: hepsi duruyor. seri port, pinler ve hata ayıklama sekmeleri Uzman Modu'nda.
