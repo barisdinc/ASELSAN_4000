@@ -1,0 +1,18 @@
+<Application x:Class="Studio4000.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:m="clr-namespace:Studio4000.App.Mvvm"
+             ShutdownMode="OnMainWindowClose">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/Dark.xaml"/>
+                <ResourceDictionary Source="Themes/Controls.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <m:BoolVis x:Key="BoolVis"/>
+            <m:BoolVis x:Key="InvBoolVis" Invert="True"/>
+            <m:InverseBool x:Key="Not"/>
+            <m:EqVis x:Key="EqVis"/>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

@@ -25,6 +25,10 @@ EEPROM düzenleyici: telsizden yedek alıp (ya da kendi `.bin` dosyanızı açı
 
 Orijinal firmware'leri (YA4000?.HEX) ve `ozel_firmware/` örneklerini kurulum gerektirmeden dener. Kaynak ve kullanım: [`disasm/sim/`](disasm/sim/README.md). Disassembly ve araçlar: [`disasm/`](disasm/README.md), çalışma analizi: [`docs/calisma_analizi.md`](docs/calisma_analizi.md).
 
+## Windows uygulaması
+
+Simülatör ile yükleyicinin tek exe hali, internetsiz de çalışıyor: [`studio/`](studio/README.md)
+
 # ONEMLI NOT
 Derleyici arayisimiz son hizi ile devam ediyor. Konu ile ilgili olarka RENESAS (mitsubishi'nin yesni sahibi) firmasina sorduk. Forumlara sorduk. Onlar japonya'daki merkeze sordular ama bu derleyici yeryuzunden kaybolmus gibi gorunuyor. Ayrica IAR firmasi ile gorustum, arayip tarayip cok eski bir surumun bunu destekledigini ama 20 yildir satista olmadigini soyleyip nasil satabileceklerini arastirdilar. Sonunda buldular ama fiyat olarak 2500 Euro istediler. Bu da su anda bu amator projeye ayirabilecegimiz butceyi biraz zorluyor. Belki tamamen balatayi siyirir durumagelirsek bu parayi verebiliriz ama su an icin zor gorunuyor.
 Bu nedenle herkesten ricam, warez veya crack sitelerinde, farkli elektronik forumlarinda yani sorabileceginiz her kaynaga asagidaki bilesenler icin soru sormanizi rica ediyorum.

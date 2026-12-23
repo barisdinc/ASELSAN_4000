@@ -1,0 +1,24 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- renkler yukle.html'den -->
+    <Color x:Key="BgColor">#17181B</Color>
+    <SolidColorBrush x:Key="Bg" Color="#17181B"/>
+    <SolidColorBrush x:Key="Panel" Color="#202227"/>
+    <SolidColorBrush x:Key="Panel2" Color="#272A30"/>
+    <SolidColorBrush x:Key="Hover" Color="#30333A"/>
+    <SolidColorBrush x:Key="Ink" Color="#E6E6E3"/>
+    <SolidColorBrush x:Key="Muted" Color="#9A9EA6"/>
+    <SolidColorBrush x:Key="Line" Color="#3A3D45"/>
+    <SolidColorBrush x:Key="Accent" Color="#5B8EF0"/>
+    <SolidColorBrush x:Key="AccentHover" Color="#7AA4F5"/>
+    <SolidColorBrush x:Key="AccentSoft" Color="#24324D"/>
+    <SolidColorBrush x:Key="AccentInk" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Good" Color="#4CC26A"/>
+    <SolidColorBrush x:Key="GoodSoft" Color="#1E3325"/>
+    <SolidColorBrush x:Key="Bad" Color="#EF6A5E"/>
+    <SolidColorBrush x:Key="BadSoft" Color="#3B2220"/>
+    <SolidColorBrush x:Key="Warn" Color="#E0A64A"/>
+    <SolidColorBrush x:Key="WarnSoft" Color="#3A2F1C"/>
+    <SolidColorBrush x:Key="Sim" Color="#5B8EF0"/>
+    <SolidColorBrush x:Key="Real" Color="#E0A64A"/>
+</ResourceDictionary>

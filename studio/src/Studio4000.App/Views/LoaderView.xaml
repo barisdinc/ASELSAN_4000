@@ -1,0 +1,471 @@
+<UserControl x:Class="Studio4000.App.Views.LoaderView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+             AllowDrop="True">
+    <UserControl.Resources>
+        <!-- sonuç kutusu, rengi Tag'den -->
+        <Style x:Key="Result" TargetType="Border" BasedOn="{StaticResource Callout}">
+            <Setter Property="Background" Value="{DynamicResource Panel2}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+            <Setter Property="Margin" Value="0,10,0,0"/>
+            <Style.Triggers>
+                <Trigger Property="Tag" Value="ok"><Setter Property="Background" Value="{DynamicResource GoodSoft}"/><Setter Property="BorderBrush" Value="{DynamicResource Good}"/></Trigger>
+                <Trigger Property="Tag" Value="warn"><Setter Property="Background" Value="{DynamicResource WarnSoft}"/><Setter Property="BorderBrush" Value="{DynamicResource Warn}"/></Trigger>
+                <Trigger Property="Tag" Value="bad"><Setter Property="Background" Value="{DynamicResource BadSoft}"/><Setter Property="BorderBrush" Value="{DynamicResource Bad}"/></Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="Row" TargetType="StackPanel">
+            <Setter Property="Orientation" Value="Horizontal"/>
+            <Setter Property="Margin" Value="0,6,0,0"/>
+        </Style>
+        <Style x:Key="Prog" TargetType="StackPanel">
+            <Setter Property="Margin" Value="0,12,0,0"/>
+        </Style>
+        <Style x:Key="Kilit" TargetType="Border" BasedOn="{StaticResource WarnCallout}">
+            <Setter Property="BorderThickness" Value="3,1,1,1"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250" x:Name="SideCol"/>
+            <ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- risk uyarısı, uzunu tıklayınca açılır -->
+        <Border Grid.ColumnSpan="2" Style="{StaticResource DangerCallout}" Margin="12,10,12,0" Padding="14,8">
+            <StackPanel>
+                <DockPanel>
+                    <ToggleButton DockPanel.Dock="Right" x:Name="RiskMore" Content="Ayrıntılar" Cursor="Hand" Foreground="{DynamicResource Bad}" Background="Transparent" BorderThickness="0" FontWeight="SemiBold" VerticalAlignment="Center">
+                        <ToggleButton.Template>
+                            <ControlTemplate TargetType="ToggleButton"><TextBlock Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" TextDecorations="Underline"/></ControlTemplate>
+                        </ToggleButton.Template>
+                    </ToggleButton>
+                    <TextBlock TextWrapping="Wrap" FontWeight="Bold" Foreground="{DynamicResource Bad}"
+                               Text="⚠ DİKKAT: TELSİZE YAZMA İŞLEMLERİNİ KENDİ RİSKİNİZLE YAPIYORSUNUZ. Yazmadan önce EEPROM yedeği alınır ve bilgisayarınıza kaydedilir; bu olmadan hiçbir yazma açılmaz."/>
+                </DockPanel>
+                <StackPanel Visibility="{Binding IsChecked, ElementName=RiskMore, Converter={StaticResource BoolVis}}" Margin="0,8,0,2">
+                    <TextBlock TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,2" Text="• EEPROM YEDEĞİ TELSİZE ÖZELDİR: GÜÇ KALİBRASYONU, SERİ NUMARASI VE FABRİKA AYARLARI İÇİNDEDİR. KAYBOLURSA BAŞKA BİR TELSİZİN YEDEĞİYLE YERİNE KONAMAZ."/>
+                    <TextBlock TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,2" Text="• FİRMWARE YÜKLEME VE EEPROM YAZMA GERİ DÖNÜLEMEYECEK SORUNLARA YOL AÇABİLİR: TELSİZ AÇILMAYABİLİR, AYARLAR VE KALİBRASYON KAYBOLABİLİR, TELSİZ ANCAK HARİCİ PROGRAMLAYICIYLA KURTARILABİLİR."/>
+                    <TextBlock TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,2" Text="• BU PROGRAM VE ÖZEL YAZILIMLAR HİÇBİR GARANTİ OLMADAN SUNULUR. TELSİZİNİZDE OLUŞABİLECEK HER TÜRLÜ ZARARIN SORUMLULUĞU SİZE AİTTİR."/>
+                    <TextBlock Style="{StaticResource Note}" Margin="0,4,0,0" Text="Bağlantı, EEPROM yedeği ve flash yedeği adımları telsizden yalnızca okur. Telsize yazma (EEPROM yazma, firmware yükleme), bu bağlantıda EEPROM yedeği okunup bilgisayara kaydedilmeden ve &quot;kendi riskimle&quot; kutusu işaretlenmeden açılmaz."/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- adımlar -->
+        <DockPanel Grid.Row="1" Margin="12,12,0,12">
+            <StackPanel DockPanel.Dock="Bottom" Margin="4,8,8,0">
+                <Border CornerRadius="8" BorderThickness="1.5" Padding="10,7" BorderBrush="{Binding LinkBrush}" Visibility="{Binding IsConnected, Converter={StaticResource BoolVis}}">
+                    <TextBlock Text="{Binding LinkText}" Foreground="{Binding LinkBrush}" FontWeight="SemiBold" TextWrapping="Wrap" FontSize="12.5"/>
+                </Border>
+                <Button Style="{StaticResource LinkButton}" Content="Yedek klasörünü aç" Command="{Binding OpenBackupFolderCmd}" Margin="2,10,0,0" HorizontalAlignment="Left"/>
+                <Button Style="{StaticResource LinkButton}" Content="Firmware sürüm notları" Command="{Binding ShowNotesCmd}" Margin="2,6,0,0" HorizontalAlignment="Left"/>
+            </StackPanel>
+            <ListBox Style="{StaticResource StepList}" ItemContainerStyle="{StaticResource StepItem}" ItemsSource="{Binding Steps}" SelectedIndex="{Binding StepIndex}" Margin="0,0,8,0">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <Border Width="28" Height="28" CornerRadius="14" BorderThickness="1.5" VerticalAlignment="Top" Margin="0,1,10,0">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="BorderBrush" Value="{DynamicResource Muted}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Done}" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource Good}"/><Setter Property="Background" Value="{DynamicResource GoodSoft}"/></DataTrigger>
+                                            <DataTrigger Binding="{Binding Locked}" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource Warn}"/><Setter Property="Background" Value="{DynamicResource WarnSoft}"/></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock Text="{Binding Glyph}" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding GlyphIsIcon}" Value="True"><Setter Property="FontFamily" Value="Segoe MDL2 Assets"/><Setter Property="FontSize" Value="12"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Border>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding Sub}" Style="{StaticResource Note}" FontSize="12"/>
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <!-- adım içerikleri -->
+        <Grid Grid.Row="1" Grid.Column="1" Margin="4,12,12,0">
+
+            <!-- 1 · Bağlantı -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding StepIndex, Converter={StaticResource EqVis}, ConverterParameter=0}">
+                <StackPanel>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="1 · Telsize bağlanın" Style="{StaticResource H2}"/>
+                            <WrapPanel IsEnabled="{Binding IsConnected, Converter={StaticResource Not}}">
+                                <RadioButton Style="{StaticResource SegmentRadio}" IsChecked="{Binding ModeReal}" GroupName="mode" Margin="0,0,10,8">
+                                    <StackPanel>
+                                        <TextBlock Text="Gerçek telsiz" FontWeight="SemiBold"/>
+                                        <TextBlock Text="USB-RS232 · COM port" Style="{StaticResource Note}"/>
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton Style="{StaticResource SegmentRadio}" IsChecked="{Binding ModeSim}" GroupName="mode" Margin="0,0,10,8">
+                                    <StackPanel>
+                                        <TextBlock Text="Simülatör (deneme)" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Donanımsız, sanal telsiz" Style="{StaticResource Note}"/>
+                                    </StackPanel>
+                                </RadioButton>
+                            </WrapPanel>
+
+                            <StackPanel Visibility="{Binding ModeReal, Converter={StaticResource BoolVis}}" Margin="0,6,0,0">
+                                <StackPanel Style="{StaticResource Row}">
+                                    <TextBlock Text="Port" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <ComboBox ItemsSource="{Binding Ports}" SelectedItem="{Binding SelectedPort}" MinWidth="140" IsEnabled="{Binding IsConnected, Converter={StaticResource Not}}"/>
+                                    <Button Content="Yenile" Command="{Binding RefreshPortsCmd}" ToolTip="COM port listesini yenile"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding NoPortsText}" Foreground="{DynamicResource Warn}" TextWrapping="Wrap" Margin="0,6,0,0" Visibility="{Binding NoPortsText, Converter={StaticResource BoolVis}}"/>
+                                <TextBlock Style="{StaticResource Note}" Margin="0,8,0,0" Text="Telsizi açın, seri kabloyu bağlayın, portu seçip Bağlan'a basın. Ayar: 9600 baud, 8N1 (telsizin servis protokolü, T4000 ile aynı hat). USB-TTL değil, RS232 seviyeli dönüştürücü gerekir."/>
+                            </StackPanel>
+                            <StackPanel Visibility="{Binding ModeSim, Converter={StaticResource BoolVis}}" Margin="0,6,0,0">
+                                <StackPanel Style="{StaticResource Row}">
+                                    <TextBlock Text="Firmware" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <ComboBox ItemsSource="{Binding SimFirmwares}" SelectedItem="{Binding SelectedSimFirmware}" MinWidth="260" IsEnabled="{Binding IsConnected, Converter={StaticResource Not}}"/>
+                                </StackPanel>
+                                <TextBlock Style="{StaticResource Note}" Margin="0,8,0,0" Text="Bütün adımlar gerçek telsizdeki gibi, ama simülatördeki sanal telsizle çalışır (varsayılan EEPROM). Gerçek bir telsize hiçbir şey gönderilmez. Simülatör yedekleri ayrı klasöre (Simülatör) kaydedilir."/>
+                            </StackPanel>
+
+                            <StackPanel Style="{StaticResource Row}" Margin="0,14,0,0">
+                                <Button Style="{StaticResource Primary}" Content="Bağlan" Command="{Binding ConnectCmd}" MinWidth="110"/>
+                                <Button Content="Bağlantıyı kes" Command="{Binding DisconnectCmd}"/>
+                                <TextBlock Text="{Binding ConnStatus}" VerticalAlignment="Center" Margin="6,0,0,0" TextWrapping="Wrap" MaxWidth="520">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ConnKind}" Value="ok"><Setter Property="Foreground" Value="{DynamicResource Good}"/><Setter Property="FontWeight" Value="SemiBold"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding ConnKind}" Value="bad"><Setter Property="Foreground" Value="{DynamicResource Bad}"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Visibility="{Binding HasHeader, Converter={StaticResource BoolVis}}">
+                        <StackPanel>
+                            <TextBlock Text="Telsizdeki yazılım" Style="{StaticResource H2}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                <TextBlock Text="Sürüm" Style="{StaticResource Label}"/><TextBlock Grid.Column="1" Text="{Binding HeaderVersion}" Style="{StaticResource Mono}" FontWeight="SemiBold" FontSize="15"/>
+                                <TextBlock Grid.Row="1" Text="Tarih" Style="{StaticResource Label}"/><TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding HeaderDate}" Margin="0,2"/>
+                                <TextBlock Grid.Row="2" Text="Seçenek" Style="{StaticResource Label}"/><TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding HeaderOption}" Margin="0,2"/>
+                                <TextBlock Grid.Row="3" Text="ROM toplamı" Style="{StaticResource Label}" Visibility="{Binding Expert, Converter={StaticResource BoolVis}}"/>
+                                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding HeaderRomSum}" Style="{StaticResource Mono}" Margin="0,2" Visibility="{Binding Expert, Converter={StaticResource BoolVis}}"/>
+                                <TextBlock Grid.Row="4" Text="Metinler" Style="{StaticResource Label}" Visibility="{Binding Expert, Converter={StaticResource BoolVis}}"/>
+                                <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding HeaderTexts}" Style="{StaticResource Note}" Margin="0,2" Visibility="{Binding Expert, Converter={StaticResource BoolVis}}"/>
+                            </Grid>
+                            <Button Style="{StaticResource Primary}" Content="Sonraki adım: EEPROM yedeği  →" Command="{Binding GoStepCmd}" CommandParameter="1" HorizontalAlignment="Left" Margin="0,14,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- 2 · EEPROM yedeği -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding StepIndex, Converter={StaticResource EqVis}, ConverterParameter=1}">
+                <StackPanel>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="2 · EEPROM yedeği" Style="{StaticResource H2}"/>
+                            <TextBlock Style="{StaticResource Note}" Text="2 KB: kanallar, seçenekler, bant, güç kalibrasyonu. Okuma yaklaşık 10 saniye. Yedek otomatik olarak yedek klasörüne kaydedilir (.bin ve P4000 .p40) ve geri okunarak doğrulanır."/>
+                            <StackPanel Style="{StaticResource Row}" Margin="0,12,0,0">
+                                <Button Style="{StaticResource Primary}" Content="EEPROM'u oku" Command="{Binding ReadEepromCmd}" MinWidth="140"/>
+                                <Button Content="Farklı kaydet (.bin)…" Command="{Binding SaveEeAsCmd}"/>
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource Prog}">
+                                <ProgressBar Value="{Binding EeProgress}"/>
+                                <TextBlock Text="{Binding EeProgressText}" Style="{StaticResource Note}" Margin="0,4,0,0"/>
+                            </StackPanel>
+                            <Border Tag="{Binding EeBackupOk}" Visibility="{Binding EeBackupText, Converter={StaticResource BoolVis}}">
+                                <Border.Style>
+                                    <Style TargetType="Border" BasedOn="{StaticResource Result}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding EeBackupOk}" Value="True"><Setter Property="Background" Value="{DynamicResource GoodSoft}"/><Setter Property="BorderBrush" Value="{DynamicResource Good}"/></DataTrigger>
+                                            <DataTrigger Binding="{Binding EeBackupOk}" Value="False"><Setter Property="Background" Value="{DynamicResource BadSoft}"/><Setter Property="BorderBrush" Value="{DynamicResource Bad}"/></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding EeBackupText}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                        <Button Style="{StaticResource LinkButton}" Content="Klasörde göster" Command="{Binding ShowFileCmd}" CommandParameter="{Binding EeBackupPath}"/>
+                                        <Button Style="{StaticResource LinkButton}" Content=".p40 kütüğünü göster" Command="{Binding ShowFileCmd}" CommandParameter="{Binding EeP40Path}" Visibility="{Binding EeP40Path, Converter={StaticResource BoolVis}}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Visibility="{Binding HasEeprom, Converter={StaticResource BoolVis}}">
+                        <StackPanel>
+                            <TextBlock Text="Telsizin ayarları" Style="{StaticResource H2}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                                <TextBlock Text="Sağlama toplamları" Style="{StaticResource Label}"/>
+                                <TextBlock Grid.Column="1" Text="{Binding EeSums}" Margin="0,2">
+                                    <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Good}"/><Style.Triggers><DataTrigger Binding="{Binding EeSumsOk}" Value="False"><Setter Property="Foreground" Value="{DynamicResource Bad}"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock Grid.Row="1" Text="Bant tabanı" Style="{StaticResource Label}"/><TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding EeBand}" Margin="0,2"/>
+                                <TextBlock Grid.Row="2" Text="Referans" Style="{StaticResource Label}"/><TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding EeRef}" Margin="0,2"/>
+                                <TextBlock Grid.Row="3" Text="Menü dili" Style="{StaticResource Label}"/><TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding EeLanguage}" Margin="0,2"/>
+                                <TextBlock Grid.Row="4" Text="ALT MENU" Style="{StaticResource Label}"/><TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding EeAltMenu}" Margin="0,2"/>
+                                <TextBlock Grid.Row="5" Text="Tuş takımı" Style="{StaticResource Label}"/><TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding EeKeypad}" Margin="0,2"/>
+                                <TextBlock Grid.Row="6" Text="Parola" Style="{StaticResource Label}"/><TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding EePassword}" Margin="0,2"/>
+                                <TextBlock Grid.Row="7" Text="Kanal sayısı" Style="{StaticResource Label}"/><TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding EeChannelCount}" Margin="0,2"/>
+                            </Grid>
+                            <TextBlock Foreground="{DynamicResource Bad}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="{Binding EeSumsOk, Converter={StaticResource InvBoolVis}}"
+                                       Text="Sağlama toplamı tutmayan blok var: telsiz açılışta &quot;ARZ PRG&quot; gösterebilir ya da okuma hatalı olabilir; bir kez daha okuyun."/>
+                            <DataGrid ItemsSource="{Binding Channels}" Margin="0,12,0,0" MaxHeight="300">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Kanal" Binding="{Binding No}"/>
+                                    <DataGridTextColumn Header="Alma (MHz)" Binding="{Binding Rx}"/>
+                                    <DataGridTextColumn Header="Gönderme (MHz)" Binding="{Binding Tx}"/>
+                                    <DataGridTextColumn Header="Ad" Binding="{Binding Name}"/>
+                                    <DataGridTextColumn Header="TKS al / gön" Binding="{Binding Tones}" Width="*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <Button Style="{StaticResource Primary}" Content="Sonraki adım: EEPROM düzenle  →" Command="{Binding GoStepCmd}" CommandParameter="2" HorizontalAlignment="Left" Margin="0,14,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- 3 · EEPROM düzenle ve yaz (P4000) -->
+            <Grid Visibility="{Binding StepIndex, Converter={StaticResource EqVis}, ConverterParameter=2}" Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition/>
+                    <ColumnDefinition Width="380" x:Name="EditCol"/>
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Card}" Padding="0" Margin="0,0,12,0">
+                    <Grid>
+                        <wv2:WebView2 x:Name="Editor" DefaultBackgroundColor="Transparent" Margin="2"/>
+                        <TextBlock x:Name="EditorMissing" Visibility="Collapsed" Margin="18" Style="{StaticResource Note}" FontSize="13.5"
+                                   Text="P4000 düzenleyicisi için WebView2 Runtime gerekli. EEPROM yedekleme, .bin geri yükleme ve firmware yükleme WebView2 olmadan da çalışır."/>
+                    </Grid>
+                </Border>
+                <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="3 · EEPROM düzenle ve yaz" Style="{StaticResource H2}"/>
+                                <TextBlock Style="{StaticResource Note}" Text="Telsizden okunan EEPROM soldaki P4000 sayfalarında (APRS dahil) düzenlenir. Değişiklikler &quot;Telsize yaz&quot; ile yazılana kadar flash yedeği ve firmware yükleme kapalıdır."/>
+                                <TextBlock Text="{Binding WorkState}" TextWrapping="Wrap" Margin="0,10,0,0">
+                                    <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Style.Triggers><DataTrigger Binding="{Binding WorkPending}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Warn}"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                                </TextBlock>
+                                <UniformGrid Columns="2" Margin="0,12,0,0">
+                                    <Button Content="Kütük aç (.p40)" Command="{Binding OpenP40Cmd}" Margin="0,0,4,6"/>
+                                    <Button Content="EEPROM aç (.bin)" Command="{Binding OpenBinCmd}" Margin="4,0,0,6"/>
+                                    <Button Content="Kütük sakla (.p40)" Command="{Binding SaveWorkP40Cmd}" Margin="0,0,4,6"/>
+                                    <Button Content="EEPROM sakla (.bin)" Command="{Binding SaveWorkBinCmd}" Margin="4,0,0,6"/>
+                                </UniformGrid>
+                                <Button Content="Değişiklikleri geri al" Command="{Binding UndoCmd}" Margin="0"/>
+                                <StackPanel Visibility="{Binding CanChangeBand, Converter={StaticResource BoolVis}}" Margin="0,14,0,0">
+                                    <DockPanel>
+                                        <TextBlock Text="Bant tabanı (MHz)" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <Button DockPanel.Dock="Right" Content="Değiştir" Command="{Binding ChangeBandCmd}" Margin="8,0,0,0"/>
+                                        <TextBox Text="{Binding NewBand, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding BandInfo}" Style="{StaticResource Note}" Margin="0,4,0,0"/>
+                                    <TextBlock Style="{StaticResource Note}" Text="Kanal frekansları aynı kalır, kayıtlar yeni tabana göre yazılır."/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Visibility="{Binding EeWriteVisible, Converter={StaticResource BoolVis}}">
+                            <StackPanel>
+                                <Border Style="{StaticResource DangerCallout}">
+                                    <TextBlock TextWrapping="Wrap" FontWeight="Bold" Foreground="{DynamicResource Bad}" Text="⚠ TELSİZİN EEPROM'U ÜZERİNE YAZILIR. YANLIŞ YA DA BAŞKA TELSİZE AİT BİR DOSYA KALİBRASYONU GERİ DÖNÜLEMEZ BİÇİMDE BOZABİLİR. KENDİ RİSKİNİZLE."/>
+                                </Border>
+                                <TextBlock Text="{Binding CheckErrors}" Foreground="{DynamicResource Bad}" TextWrapping="Wrap" Margin="0,0,0,8" Visibility="{Binding CheckErrors, Converter={StaticResource BoolVis}}"/>
+                                <TextBlock Text="{Binding CheckNotes}" Style="{StaticResource Note}" Margin="0,0,0,8" Visibility="{Binding CheckNotes, Converter={StaticResource BoolVis}}"/>
+                                <TextBlock Text="{Binding CheckWarnings}" Foreground="{DynamicResource Warn}" TextWrapping="Wrap" Margin="0,0,0,8" Visibility="{Binding CheckWarnings, Converter={StaticResource BoolVis}}"/>
+                                <CheckBox IsChecked="{Binding EeWarnAccept}" Visibility="{Binding EeWarnRowVisible, Converter={StaticResource BoolVis}}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}"
+                                          Content="Yukarıdaki uyarıları okudum; bunu bu telsize yazmak istiyorum." Foreground="{DynamicResource Warn}"/>
+                                <CheckBox Style="{StaticResource RiskCheck}" IsChecked="{Binding EeRisk}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}"
+                                          Content="GERİ DÖNÜLEMEYECEK SORUNLAR OLUŞABİLECEĞİNİ ANLADIM; BU İŞLEMİ KENDİ RİSKİMLE YAPIYORUM."/>
+                                <Button Style="{StaticResource Danger}" Content="Telsize yaz" Command="{Binding WriteEepromCmd}" HorizontalAlignment="Left" Margin="0,12,0,0" MinWidth="130"/>
+                                <TextBlock Text="{Binding EeWriteHint}" Style="{StaticResource Note}" Margin="0,6,0,0"/>
+                                <StackPanel Style="{StaticResource Prog}">
+                                    <ProgressBar Value="{Binding WsProgress}"/>
+                                    <TextBlock Text="{Binding WsProgressText}" Style="{StaticResource Note}" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="WsResultBox" Style="{StaticResource Result}" Tag="{Binding WsResultKind}" Visibility="{Binding WsResult, Converter={StaticResource BoolVis}}" Margin="0">
+                            <TextBlock Text="{Binding WsResult}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- 4 · Flash yedeği -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding StepIndex, Converter={StaticResource EqVis}, ConverterParameter=3}">
+                <StackPanel>
+                    <Border Style="{StaticResource Kilit}" Visibility="{Binding FlashLocked, Converter={StaticResource BoolVis}}">
+                        <TextBlock Text="{Binding KilitMesaji, StringFormat='⚠ {0}'}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="4 · Flash yedeği (isteğe bağlı, önerilir)" Style="{StaticResource H2}"/>
+                            <TextBlock Style="{StaticResource Note}" Text="Telsizdeki firmware'in tamamı (120 KB), yaklaşık 3 dakika. Yükleme yarıda kalırsa ya da yeni firmware'i beğenmezseniz eskisine dönmek için gerekir. .HEX (S-record) ve .bin olarak yedek klasörüne kaydedilir."/>
+                            <StackPanel Style="{StaticResource Row}" Margin="0,12,0,0">
+                                <Button Style="{StaticResource Primary}" Content="Flash'ı oku" Command="{Binding ReadFlashCmd}" MinWidth="130"/>
+                                <Button Content="Farklı kaydet…" Command="{Binding SaveFlashAsCmd}"/>
+                            </StackPanel>
+                            <StackPanel Style="{StaticResource Prog}">
+                                <ProgressBar Value="{Binding FlProgress}"/>
+                                <TextBlock Text="{Binding FlProgressText}" Style="{StaticResource Note}" Margin="0,4,0,0"/>
+                            </StackPanel>
+                            <Border Visibility="{Binding FlBackupText, Converter={StaticResource BoolVis}}">
+                                <Border.Style>
+                                    <Style TargetType="Border" BasedOn="{StaticResource Result}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding FlBackupOk}" Value="True"><Setter Property="Background" Value="{DynamicResource GoodSoft}"/><Setter Property="BorderBrush" Value="{DynamicResource Good}"/></DataTrigger>
+                                            <DataTrigger Binding="{Binding FlBackupOk}" Value="False"><Setter Property="Background" Value="{DynamicResource BadSoft}"/><Setter Property="BorderBrush" Value="{DynamicResource Bad}"/></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding FlBackupText}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                                    <Button Style="{StaticResource LinkButton}" Content="Klasörde göster" Command="{Binding ShowFileCmd}" CommandParameter="{Binding FlHexPath}" HorizontalAlignment="Left" Margin="0,6,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Visibility="{Binding HasFlash, Converter={StaticResource BoolVis}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                            <TextBlock Text="ROM sağlama toplamı" Style="{StaticResource Label}"/>
+                            <TextBlock Grid.Column="1" Text="{Binding FlSum}" TextWrapping="Wrap" Margin="0,2">
+                                <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Good}"/><Style.Triggers><DataTrigger Binding="{Binding FlSumOk}" Value="False"><Setter Property="Foreground" Value="{DynamicResource Bad}"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                            </TextBlock>
+                            <TextBlock Grid.Row="1" Text="Tanıma" Style="{StaticResource Label}"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding FlId}" TextWrapping="Wrap" Margin="0,2">
+                                <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Good}"/><Style.Triggers><DataTrigger Binding="{Binding FlIdOk}" Value="False"><Setter Property="Foreground" Value="{DynamicResource Warn}"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                            </TextBlock>
+                            <TextBlock Grid.Row="2" Text="Diğer adaylar" Style="{StaticResource Label}" Visibility="{Binding Expert, Converter={StaticResource BoolVis}}"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding FlCandidates}" Style="{StaticResource Note}" Margin="0,2" Visibility="{Binding Expert, Converter={StaticResource BoolVis}}"/>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- 5 · Firmware yükle -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding StepIndex, Converter={StaticResource EqVis}, ConverterParameter=4}">
+                <StackPanel>
+                    <Border Style="{StaticResource Kilit}" Visibility="{Binding FwLocked, Converter={StaticResource BoolVis}}">
+                        <TextBlock Text="{Binding KilitMesaji, StringFormat='⚠ {0}'}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="5 · Firmware yükle" Style="{StaticResource H2}"/>
+                            <Border Style="{StaticResource DangerCallout}">
+                                <TextBlock TextWrapping="Wrap" FontWeight="Bold" Foreground="{DynamicResource Bad}" Text="⚠ FLASH ÖNCE TAMAMEN SİLİNİR (≈ 5 DK). BU SÜREDE GÜCÜ KESMEYİN, KABLOYU ÇIKARMAYIN. HATA OLURSA TELSİZİ KAPATMAYIN: YENİDEN BAĞLANIP TEKRAR YÜKLEYİN. KENDİ RİSKİNİZLE."/>
+                            </Border>
+                            <StackPanel Style="{StaticResource Row}">
+                                <ComboBox ItemsSource="{Binding FwOptions}" SelectedItem="{Binding SelectedFw}" MinWidth="320" MaxWidth="460" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}"/>
+                                <Button Content="Dosya seç…" Command="{Binding OpenFwFileCmd}"/>
+                                <Button Style="{StaticResource LinkButton}" Content="Sürüm notları →" Command="{Binding ShowNotesCmd}" Margin="6,0,0,0"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding FwInfo}" TextWrapping="Wrap" Margin="0,12,0,0" LineHeight="21"/>
+                            <TextBlock Text="{Binding FwCompare}" TextWrapping="Wrap" Margin="0,2,0,0" Visibility="{Binding FwCompare, Converter={StaticResource BoolVis}}">
+                                <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Muted}"/><Style.Triggers><DataTrigger Binding="{Binding FwCompareBad}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Bad}"/><Setter Property="FontWeight" Value="SemiBold"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                            </TextBlock>
+                            <TextBlock Text="{Binding FwFamily}" Foreground="{DynamicResource Bad}" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="{Binding FwFamily, Converter={StaticResource BoolVis}}"/>
+                            <TextBlock Text="{Binding FwNotes}" Style="{StaticResource Note}" Margin="0,4,0,0" Visibility="{Binding FwNotes, Converter={StaticResource BoolVis}}"/>
+                            <TextBlock Text="{Binding FwErrors}" Foreground="{DynamicResource Bad}" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="{Binding FwErrors, Converter={StaticResource BoolVis}}"/>
+                            <CheckBox IsChecked="{Binding Recovery}" Margin="0,12,0,0" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}"
+                                      Content="Kurtarma: önceki yükleme yarıda kaldı, telsiz hâlâ açık (yedek istenmez)"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border IsEnabled="{Binding FwGateOpen}">
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource Card}">
+                                <Style.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.55"/></Trigger></Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <StackPanel>
+                            <Border Style="{StaticResource DangerCallout}" Visibility="{Binding FwNoFlashVisible, Converter={StaticResource BoolVis}}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding FwNoFlashTitle}" FontWeight="ExtraBold" FontSize="15" Foreground="{DynamicResource Bad}" TextWrapping="Wrap"/>
+                                    <TextBlock TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,4,0,0" Text="TELSİZDEKİ ŞU ANKİ FİRMWARE SİLİNECEK. ESKİSİNE DÖNMENİN TEK YOLU FLASH YEDEĞİDİR: 4. ADIMDA &quot;FLASH'I OKU&quot;. ŞİDDETLE ÖNERİLİR."/>
+                                </StackPanel>
+                            </Border>
+                            <CheckBox IsChecked="{Binding FwC1}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" Content="Güç yükleme bitene kadar kesilmeyecek."/>
+                            <CheckBox IsChecked="{Binding FwC2}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" Content="{Binding FwBackupsText}"/>
+                            <CheckBox IsChecked="{Binding FwC3}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" Foreground="{DynamicResource Warn}" Visibility="{Binding FwFamilyVisible, Converter={StaticResource BoolVis}}"
+                                      Content="Bu dosya başka bir ürün ailesine ait; bu telsize uygun olduğundan eminim."/>
+                            <CheckBox Style="{StaticResource RiskCheck}" IsChecked="{Binding FwC5}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" Visibility="{Binding FwNoFlashVisible, Converter={StaticResource BoolVis}}"
+                                      Content="FLASH YEDEĞİ OLMADAN YÜKLÜYORUM; ESKİ FİRMWARE'E DÖNEMEYEBİLİRİM."/>
+                            <CheckBox Style="{StaticResource RiskCheck}" IsChecked="{Binding FwC4}" IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}"
+                                      Content="GERİ DÖNÜLEMEYECEK SORUNLAR OLUŞABİLECEĞİNİ ANLADIM; KENDİ RİSKİMLE."/>
+                            <StackPanel Style="{StaticResource Row}" Margin="0,12,0,0">
+                                <Button Style="{StaticResource Danger}" Content="Yüklemeyi başlat" Command="{Binding WriteFirmwareCmd}" MinWidth="150"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="{Binding FwHint}" Style="{StaticResource Note}" Margin="2,0,0,8"/>
+                    <Border x:Name="FwProgBox" Style="{StaticResource Card}" Visibility="{Binding Phase, Converter={StaticResource BoolVis}}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Phase}" FontWeight="SemiBold"/>
+                            <ProgressBar Value="{Binding FwProgress}" Margin="0,8,0,0"/>
+                            <TextBlock Text="{Binding FwProgressText}" Style="{StaticResource Note}" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="FwResultBox" Style="{StaticResource Result}" Tag="{Binding FwResultKind}" Visibility="{Binding FwResult, Converter={StaticResource BoolVis}}" Margin="0,0,0,12">
+                        <TextBlock Text="{Binding FwResult}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- günlük -->
+        <Border Grid.Row="2" Grid.ColumnSpan="2" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Background="{DynamicResource Panel}" Padding="12,4">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+                    <ToggleButton x:Name="LogToggle" Cursor="Hand" IsChecked="{Binding Expert, Mode=OneWay}">
+                        <ToggleButton.Template>
+                            <ControlTemplate TargetType="ToggleButton">
+                                <StackPanel Orientation="Horizontal" Background="Transparent">
+                                    <TextBlock x:Name="arr" Text="&#xE70D;" FontFamily="Segoe MDL2 Assets" FontSize="10" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource Muted}"/>
+                                    <TextBlock Text="Günlük" FontWeight="SemiBold" Foreground="{DynamicResource Muted}"/>
+                                </StackPanel>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsChecked" Value="False"><Setter TargetName="arr" Property="Text" Value="&#xE76C;"/></Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </ToggleButton.Template>
+                    </ToggleButton>
+                    <Button Style="{StaticResource LinkButton}" Content="Kopyala" Command="{Binding CopyLogCmd}" Margin="18,0,14,0" FontSize="12"/>
+                    <Button Style="{StaticResource LinkButton}" Content="Temizle" Command="{Binding ClearLogCmd}" FontSize="12"/>
+                </StackPanel>
+                <TextBox x:Name="LogBox" Text="{Binding LogText, Mode=OneWay}" IsReadOnly="True" FontFamily="{StaticResource MonoFont}" FontSize="12" Height="150" Margin="0,6,0,4"
+                         VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" Visibility="{Binding IsChecked, ElementName=LogToggle, Converter={StaticResource BoolVis}}" TextChanged="LogBox_TextChanged"/>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>
