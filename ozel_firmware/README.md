@@ -357,6 +357,27 @@ TA7W-7>APRS,WIDE1-1*,WIDE2-1:!4050.63N/03109.39E>hello
 - Aynı kablo telsizin programlama protokolünü de taşır: yükleme sayfası bağlıyken APRS menüsünde durmayın.
 - Durum değişkenleri $04FA–$04FD.
 
+**Seri porttan gönderme (`ornekler/aprs_tx.inc`, AT V0-37).** APRS menüsündeyken seri porta (aynı hat, 9600 8N1) şu satır gelirse:
+
+```
+TX:<bilgi alanı>
+```
+
+telsiz başına kendi çağrısını ve yolu ekleyip paketi 144,800'de gönderir: `<EEPROM çağrısı>>APIZCI,WIDE2-1:<bilgi alanı>`. Örnekler:
+
+```
+TX:@041530z4052.00N/03109.00E_310/004g015t048r000p033P002h54b10132      (hava durumu)
+TX:;290649-01*290649z3419.62N\02537.15EQM=3.8 AKDENIZ GIRIT ADASI ACIKLARI  (deprem nesnesi)
+TX:>Prusias Radyo Gozlemevi                                             (durum)
+```
+
+- Her satıra seriden bir cevap satırı: `TX:OK` (gitti), `TX:MESGUL` (tampon o an doluydu: alma / IG yazımı / digi / gönderim; satır alınmadı, tekrar gönderin), `TX:HATA` (boş, 115 bayttan uzun ya da kontrol karakterli satır; çağrı geçersiz; verici ~3 s'de açılmadı). Cevap IG satırlarının arasına girmez. Cevap gelmeden yeni satır gönderilirse yenisi `MESGUL` alabilir.
+- Bilgi alanı en çok 115 bayt (`AR_CER_N` − 23 başlık − 2 FCS), yalnız yazdırılabilir ASCII. Satır CR ya da LF ile biter. Çağrı ve yol dışarıdan verilemez.
+- Tampon ortak: satır yalnız tampon boşken, telsiz almadayken ve AFSK gönderimi yokken alınır (`AR_Y_DURUM` 9 = toplanıyor, 10 = hazır); o sırada duyulan paket kaybolur. Gönderim digipeater'ın yolundan (`AR_Y_DURUM` = 7, `F_PTT_APRS`, `DG_SURE`). Kanalda sinyal varken ve telsiz almaya döndükten sonra kanal ~300 ms boş kalmadan gönderilmez (`TX_SUKUT`).
+- Kancalar: `gps.inc` `GPS_RX` her baytta `TX_BAYT`, `aprs_rx.inc` `AR_ISLE` her turda `TX_ISLE`. RAM $0132–$0137 (açılıştan sonra hiç erişilmeyen alan; digipeater kaldırılmadı).
+- Aynı sürümde düzeltme (`aprs.inc` `AOZ_DIGI`): otomatik konum isteği verici kapanırken (radyo durumu ≥ 4) kurulunca ~3 s bekleyip düşüyordu; artık yalnız almadayken (durum 2–3) ve `TX_SUKUT` sayacı 0 iken kurulur.
+- Simülatör testi: `make test-tx` (`sim/test_tx.js`: bilgi alanı türleri, 115/116 bayt, bozuk satırlar, cevaplar, kanal meşgul, alma sırasında satır, art arda satırlar, toplarken PTT, 30 satırlık uzun deneme, menüden çıkış, digi + 10 s beacon açıkken tekrar denemeli 12 satır). Gerçek 4011'de denendi (2026-12-04): Nano üzerinden gönderilen satıra `TX:OK`, paket TA2BI-10 iGate'i üzerinden APRS-IS'e düştü.
+
 **Kapat-aç sonrası APRS'te kalma.** APRS menüsüne girince EEPROM 0x732'ye `A5`, menüden çıkınca (m, kanal anahtarı, ...) `00` yazılır; değer zaten aynıysa yazılmaz. Telsiz APRS'teyken kapatılırsa açılışta, normal ekran gelip alma başlayınca (menü 0, radyo durumu 2, bekleyen tuş yok) `APRS_KANCA` menü durumunu APRS başlığına alır ve 's' tuşunu bırakır; firmware'in tuş yolu kullanıcı seçmiş gibi `APRS_GIR`'i çağırır. Otomatik gönderim aralığı baştan sayılır. EEPROM yazması firmware'in kendi yordamıyla (`F_0073C6`) yapılır. RAM açılışta temizlenmediği için denetimin yapıldığı `$05F8` = `A55A` ile işaretlenir.
 
 **Simülatörde doğrulama** (`test_ozel.js`, `disasm/sim/afsk.js`): TA1'e yazılan örnekler firmware'den bağımsız bir çözücüden geçirilir (1200/2200 Hz enerjisi, bit saati, NRZI, bit doldurma, CRC). Bölüm yokken ve sağlaması bozukken ROM varsayılanlarıyla, ayrıca farklı ayarlarla (küçük harfli çağrı, UTF-8 yorum, iki haneli SSID, güney / batı, `\` tablosu, 43 baytlık yorum, boş yorum) paket bayt bayt çözülür ve sayfanın gösterdiği paketle karşılaştırılır; altı hatalı içerikte (7 karakterli çağrı, SSID 16, bozuk konum) hata ekranı çıkar ve paket gitmez. Örnekleme 9600 Hz.

@@ -45,6 +45,11 @@
         "aciklama": "Çözülen her paket UART0'a (programlama kablosu, 9600 8N1) TNC2 satırı olarak yazılır. 160 baytı aşan paketlerin bilgi alanı kesilir."
       },
       {
+        "baslik": "Seri porttan APRS gönderme (TX:)",
+        "surum": "0-37",
+        "aciklama": "APRS ekranındayken seri porta gelen 'TX:<bilgi alanı>' satırı kendi çağrıyla (APIZCI,WIDE2-1) gönderilir; cevap TX:OK / TX:MESGUL / TX:HATA. Hava durumu, deprem nesnesi, telemetri, bülten gibi paketler bir bilgisayardan basılabilir. Bilgi alanı en çok 115 bayt."
+      },
+      {
         "baslik": "APRS'te sessiz hoparlör",
         "surum": "0-7",
         "aciklama": "APRS menüsündeyken bip, uyarı ve hoparlör kapalı; alma çözücüsü çalışmaya devam eder."
@@ -81,6 +86,17 @@
       }
     ],
     "surumler": [
+      {
+        "surum": "0-37",
+        "tarih": "2026-12-04",
+        "durum": "gercek",
+        "yeni": [
+          "Seri porttan APRS gönderme: APRS ekranındayken seri porta (9600 8N1) 'TX:<bilgi alanı>' satırı gelirse telsiz başına kendi çağrısını ve APIZCI,WIDE2-1 yolunu ekleyip paketi 144,800'de gönderir (ör. TX:@041530z4052.00N/03109.00E_310/004g015t048... hava durumu, TX:;290649-01*290649z3419.62N\\02537.15EQM=3.8 ... deprem nesnesi). Bilgi alanı en çok 115 bayt, yazdırılabilir ASCII. Her satıra seriden cevap: TX:OK (gitti), TX:MESGUL (tampon doluydu, tekrar gönderin), TX:HATA (bozuk satır ya da verici açılmadı). Kanal doluyken bekler. Çağrı işareti dışarıdan verilemez."
+        ],
+        "duzeltme": [
+          "Otomatik konum gönderimi, verici kapanırken (bir digi ya da kendi paketinden hemen sonra) istenirse istek ~3 s bekleyip düşüyordu; yoğun digi trafiğinde beaconların bir kısmı gitmiyordu. İstek artık telsiz almaya dönüp kanal ~300 ms boş kaldıktan sonra kurulur; başlamış bir paketin üstüne de basılmaz."
+        ]
+      },
       {
         "surum": "0-36",
         "tarih": "2026-11-29",

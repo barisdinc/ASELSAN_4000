@@ -75,6 +75,7 @@ TITLES_TR:
         .INCLUDE "aprs_hiz.inc"         ; GPS hızına / yer değişimine göre gönderim
         .INCLUDE "kanal_kayit.inc"      ; q uzun: VFO'yu hafıza kanalına kaydet
         .INCLUDE "aprs_rx.inc"          ; APRS alma: duyulan istasyonlar ($012400 bölgesi doldu, AT V0-35)
+        .INCLUDE "aprs_tx.inc"          ; seri porttan "TX:" bilgi alanı gönder (TA2APL)
 
         .ORG $012400                    ; bank 1 boş alanı (açılış ekranı $012000'de)
         .INCLUDE "aprs.inc"

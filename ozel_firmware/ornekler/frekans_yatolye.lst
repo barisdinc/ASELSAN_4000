@@ -1741,7 +1741,7 @@
 01E99D  29 FF 00                     AND   A,#$00FF
 01E9A0  AA                           TAX
 01E9A1  F8                           SEM
-01E9A2  20 43 FC                     JSR   AR_CAGRI_YAZ
+01E9A2  20 46 FC                     JSR   AR_CAGRI_YAZ
 01E9A5  4C A8 EA                     JMP   DT_SURE
 01E9A8  AD FF 04                     LDA   A,AR_SAYFA
 01E9AB  C9 03                        CMP   A,#3
@@ -3605,7 +3605,7 @@
 01FABE  AD 21 06                     LDA   A,AR_YENI_ADR+6           ; SSID baytı: son adres (bit 0) ve C / H (bit 7) bitleri
 01FAC1  29 7E                        AND   A,#$7E                    ; yola göre değişir; aynı istasyon iki kez girmesin
 01FAC3  8D 21 06                     STA   A,AR_YENI_ADR+6
-01FAC6  20 C9 FB                     JSR   AR_LISTEYE
+01FAC6  20 CC FB                     JSR   AR_LISTEYE
 01FAC9  20 F5 EA                     JSR   DG_ISLE                   ; aprs_digi.inc: seri port / digipeater kararı
 01FACC  9C 1A 06 00                  LDM   #0,AR_YENI
 01FAD0  9C 24 06 00                  LDM   #0,AR_SEC
@@ -3614,7 +3614,7 @@
 01FADB  C9 04                        CMP   A,#4
 01FADD  B0 46                        BCS   RIS_SON                    ; gönderiyor: ekrana dokunma
 01FADF  A2 00 00                     LDX   #0                        ; listenin başı = yeni gelen
-01FAE2  20 43 FC                     JSR   AR_CAGRI_YAZ
+01FAE2  20 46 FC                     JSR   AR_CAGRI_YAZ
 01FAE5  9C 22 06 7D                  LDM   #AR_SURE,AR_GOSTER
 01FAE9  80 2F                        BRA   RIS_LCD
 01FAEB  AD 22 06                     LDA   A,AR_GOSTER
@@ -3644,184 +3644,377 @@
 01FB24  68                           PLA
 01FB25  F8                   RIS_SON: SEM
 01FB26  20 50 EB                     JSR   DG_ZAMAN                  ; aprs_digi.inc
-01FB29  20 BE 19                     JSR   AR_SERI
-01FB2C  D8                           CLM
-01FB2D  60                           RTS
-01FB2E                               .ASSUME M=0,X=0
-01FB2E  F8                           SEM
-01FB2F  AD 26 02                     LDA   A,KEY
-01FB32  C9 2A                        CMP   A,#'*'
-01FB34  F0 0E                        BEQ   RTU_ESKI
-01FB36  C9 23                        CMP   A,#'#'
-01FB38  F0 17                        BEQ   RTU_YENI
-01FB3A  C9 73                        CMP   A,#'s'
-01FB3C  F0 03                        BEQ   RTU_DETAY
-01FB3E  D8                           CLM
-01FB3F  18                           CLC
-01FB40  60                           RTS
-01FB41                               .ASSUME M=1,X=0
-01FB41  4C 6A E9                     JMP   DET_TUS                   ; aprs_detay.inc
+01FB29  20 5F FD                     JSR   TX_ISLE                   ; aprs_tx.inc: seri porttan gelen paket
+01FB2C  20 BE 19                     JSR   AR_SERI
+01FB2F  D8                           CLM
+01FB30  60                           RTS
+01FB31                               .ASSUME M=0,X=0
+01FB31  F8                           SEM
+01FB32  AD 26 02                     LDA   A,KEY
+01FB35  C9 2A                        CMP   A,#'*'
+01FB37  F0 0E                        BEQ   RTU_ESKI
+01FB39  C9 23                        CMP   A,#'#'
+01FB3B  F0 17                        BEQ   RTU_YENI
+01FB3D  C9 73                        CMP   A,#'s'
+01FB3F  F0 03                        BEQ   RTU_DETAY
+01FB41  D8                           CLM
+01FB42  18                           CLC
+01FB43  60                           RTS
 01FB44                               .ASSUME M=1,X=0
-01FB44  AD 24 06                     LDA   A,AR_SEC
-01FB47  CD 23 06                     CMP   A,AR_LN
-01FB4A  B0 0D                        BCS   RTU_GOSTER                 ; en eskide kal
-01FB4C  EE 24 06                     INC   AR_SEC
-01FB4F  80 08                        BRA   RTU_GOSTER
-01FB51  AD 24 06                     LDA   A,AR_SEC
-01FB54  F0 03                        BEQ   RTU_GOSTER
-01FB56  CE 24 06                     DEC   AR_SEC
-01FB59  9C FF 04 00                  LDM   #0,AR_SAYFA
-01FB5D  AD 24 06                     LDA   A,AR_SEC
-01FB60  D0 3C                        BNE   RTU_OGE
-01FB62  AD 23 06                     LDA   A,AR_LN                   ; liste boş ve '*': "EMPTY"
-01FB65  D0 2D                        BNE   RTU_APRS
-01FB67  AD 26 02                     LDA   A,KEY
-01FB6A  C9 2A                        CMP   A,#'*'
-01FB6C  D0 26                        BNE   RTU_APRS
-01FB6E  D8                           CLM
-01FB6F  A2 00 00                     LDX   #0
-01FB72  F8                           SEM
-01FB73  3C 40 03 80 03               BBC   #$80,OPTIONS,RTU_BOS
-01FB78  A2 08 00                     LDX   #8
-01FB7B  D8                   RTU_BOS: CLM
-01FB7C  A0 00 00                     LDY   #0
-01FB7F  F8                           SEM
-01FB80  BF B9 FB 01          RTU_B1:  LDA   A,>AR_METIN,X
-01FB84  99 52 02                     STA   A,LCD,Y
-01FB87  E8                           INX
-01FB88  C8                           INY
-01FB89  C0 08 00                     CPY   #8
-01FB8C  D0 F2                        BNE   RTU_B1
-01FB8E  9C 22 06 7D                  LDM   #AR_SURE,AR_GOSTER
-01FB92  80 22                        BRA   RTU_EVET
-01FB94  9C 22 06 00                  LDM   #0,AR_GOSTER              ; APRS ekranı
-01FB98  D8                           CLM
-01FB99  20 89 27                     JSR   AP_EKRAN
-01FB9C  80 18                        BRA   RTU_EVET
-01FB9E                               .ASSUME M=1,X=0
-01FB9E  1A                   RTU_OGE: DEC   A                         ; X = 7 * (sec - 1)
-01FB9F  8D 27 06                     STA   A,AR_T
-01FBA2  0A                           ASL   A
-01FBA3  0A                           ASL   A
-01FBA4  0A                           ASL   A
-01FBA5  38                           SEC
-01FBA6  ED 27 06                     SBC   A,AR_T
-01FBA9  D8                           CLM
-01FBAA  29 FF 00                     AND   A,#$00FF
-01FBAD  AA                           TAX
-01FBAE  F8                           SEM
-01FBAF  20 43 FC                     JSR   AR_CAGRI_YAZ
-01FBB2  9C 22 06 7D                  LDM   #AR_SURE,AR_GOSTER
-01FBB6  D8                           CLM
-01FBB7  38                           SEC
-01FBB8  60                           RTS
-01FBB9  45 4D 50 54 59 20 …          .TEXT8 "EMPTY"
-01FBC1  42 4F 53 20 20 20 …          .TEXT8 "BOS"
-01FBC9                               .ASSUME M=1,X=0
-01FBC9  9C 27 06 00                  LDM   #0,AR_T                   ; öğe sırası
-01FBCD  A2 00 00                     LDX   #0                        ; X = öğenin başı
-01FBD0  AD 27 06                     LDA   A,AR_T
-01FBD3  CD 23 06                     CMP   A,AR_LN
-01FBD6  B0 28                        BCS   RLY_YOK
-01FBD8  DA                           PHX
-01FBD9  A0 00 00                     LDY   #0
-01FBDC  BD 00 05             RLY_K:  LDA   A,AR_LISTE,X
-01FBDF  D9 1B 06                     CMP   A,AR_YENI_ADR,Y
-01FBE2  D0 0E                        BNE   RLY_FARKLI
-01FBE4  E8                           INX
-01FBE5  C8                           INY
-01FBE6  C0 07 00                     CPY   #7
-01FBE9  D0 F1                        BNE   RLY_K
-01FBEB  FA                           PLX                             ; bulundu: önündekiler bir kayar, bu öğenin üstüne
-01FBEC  9C 46 05 01                  LDM   #1,DET_BULUNDU
-01FBF0  80 30                        BRA   RLY_KAYDIR0
-01FBF2  FA                           PLX
-01FBF3  D8                           CLM
-01FBF4  8A                           TXA
-01FBF5  18                           CLC
-01FBF6  69 07 00                     ADC   A,#7
-01FBF9  AA                           TAX
-01FBFA  F8                           SEM
-01FBFB  EE 27 06                     INC   AR_T
-01FBFE  80 D0                        BRA   RLY_ARA
-01FC00  9C 46 05 00                  LDM   #0,DET_BULUNDU
-01FC04  AD 23 06                     LDA   A,AR_LN
-01FC07  C9 08                        CMP   A,#AR_N_MAX
-01FC09  B0 06                        BCS   RLY_DOLU
-01FC0B  EE 23 06                     INC   AR_LN
-01FC0E  AD 23 06                     LDA   A,AR_LN
-01FC11  1A                           DEC   A                         ; kayacak öğe sayısı = yeni sayı - 1
-01FC12  8D 27 06                     STA   A,AR_T
-01FC15  0A                           ASL   A
-01FC16  0A                           ASL   A
-01FC17  0A                           ASL   A
-01FC18  38                           SEC
-01FC19  ED 27 06                     SBC   A,AR_T
-01FC1C  D8                           CLM
-01FC1D  29 FF 00                     AND   A,#$00FF
-01FC20  AA                           TAX                             ; X = kayacak bayt sayısı
-01FC21  F8                           SEM
-01FC22  20 D5 E7                     JSR   DET_KAYDIR                ; aprs_detay.inc: konum kayıtları da kayar (X korunur)
-01FC25  E0 00 00                     CPX   #0
-01FC28  F0 09                        BEQ   RLY_KOY
-01FC2A  CA                           DEX
-01FC2B  BD 00 05                     LDA   A,AR_LISTE,X
-01FC2E  9D 07 05                     STA   A,AR_LISTE+7,X
-01FC31  80 F2                        BRA   RLY_KAYDIR
-01FC33  A2 00 00                     LDX   #0
-01FC36  BD 1B 06             RLY_K3: LDA   A,AR_YENI_ADR,X
-01FC39  9D 00 05                     STA   A,AR_LISTE,X
-01FC3C  E8                           INX
-01FC3D  E0 07 00                     CPX   #7
-01FC40  D0 F4                        BNE   RLY_K3
-01FC42  60                           RTS
-01FC43                               .ASSUME M=1,X=0
-01FC43  A0 00 00                     LDY   #0                        ; LCD konumu
-01FC46  9C 27 06 06                  LDM   #6,AR_T
-01FC4A  BD 00 05             RCY_1:  LDA   A,AR_LISTE,X
-01FC4D  4A                           LSR   A
-01FC4E  C9 20                        CMP   A,#' '
-01FC50  F0 04                        BEQ   RCY_2
-01FC52  99 52 02                     STA   A,LCD,Y
-01FC55  C8                           INY
-01FC56  E8                   RCY_2:  INX
-01FC57  CE 27 06                     DEC   AR_T
-01FC5A  D0 EE                        BNE   RCY_1
-01FC5C  BD 00 05                     LDA   A,AR_LISTE,X              ; SSID baytı
-01FC5F  4A                           LSR   A
-01FC60  29 0F                        AND   A,#$0F
-01FC62  F0 30                        BEQ   RCY_DOLDUR
-01FC64  8D 27 06                     STA   A,AR_T
-01FC67  C9 0A                        CMP   A,#10
-01FC69  B0 0B                        BCS   RCY_IKI
-01FC6B  A9 2D                        LDA   A,#'-'
-01FC6D  99 52 02                     STA   A,LCD,Y
-01FC70  C8                           INY
-01FC71  AD 27 06                     LDA   A,AR_T
-01FC74  80 17                        BRA   RCY_HANE
-01FC76  C0 06 00                     CPY   #6
-01FC79  B0 06                        BCS   RCY_I1
-01FC7B  A9 2D                        LDA   A,#'-'
-01FC7D  99 52 02                     STA   A,LCD,Y
-01FC80  C8                           INY
-01FC81  A9 31                RCY_I1: LDA   A,#'1'
-01FC83  99 52 02                     STA   A,LCD,Y
-01FC86  C8                           INY
-01FC87  AD 27 06                     LDA   A,AR_T
-01FC8A  38                           SEC
-01FC8B  E9 0A                        SBC   A,#10
-01FC8D  18                           CLC
-01FC8E  69 30                        ADC   A,#'0'
-01FC90  99 52 02                     STA   A,LCD,Y
-01FC93  C8                           INY
-01FC94  C0 08 00                     CPY   #8
-01FC97  B0 08                        BCS   RCY_SON
-01FC99  A9 20                        LDA   A,#' '
-01FC9B  99 52 02                     STA   A,LCD,Y
-01FC9E  C8                           INY
-01FC9F  80 F3                        BRA   RCY_DOLDUR
-01FCA1  60                           RTS
-01FCA2                               .ORG $012400                    ; bank 1 boş alanı (açılış ekranı $012000'de)
+01FB44  4C 6A E9                     JMP   DET_TUS                   ; aprs_detay.inc
+01FB47                               .ASSUME M=1,X=0
+01FB47  AD 24 06                     LDA   A,AR_SEC
+01FB4A  CD 23 06                     CMP   A,AR_LN
+01FB4D  B0 0D                        BCS   RTU_GOSTER                 ; en eskide kal
+01FB4F  EE 24 06                     INC   AR_SEC
+01FB52  80 08                        BRA   RTU_GOSTER
+01FB54  AD 24 06                     LDA   A,AR_SEC
+01FB57  F0 03                        BEQ   RTU_GOSTER
+01FB59  CE 24 06                     DEC   AR_SEC
+01FB5C  9C FF 04 00                  LDM   #0,AR_SAYFA
+01FB60  AD 24 06                     LDA   A,AR_SEC
+01FB63  D0 3C                        BNE   RTU_OGE
+01FB65  AD 23 06                     LDA   A,AR_LN                   ; liste boş ve '*': "EMPTY"
+01FB68  D0 2D                        BNE   RTU_APRS
+01FB6A  AD 26 02                     LDA   A,KEY
+01FB6D  C9 2A                        CMP   A,#'*'
+01FB6F  D0 26                        BNE   RTU_APRS
+01FB71  D8                           CLM
+01FB72  A2 00 00                     LDX   #0
+01FB75  F8                           SEM
+01FB76  3C 40 03 80 03               BBC   #$80,OPTIONS,RTU_BOS
+01FB7B  A2 08 00                     LDX   #8
+01FB7E  D8                   RTU_BOS: CLM
+01FB7F  A0 00 00                     LDY   #0
+01FB82  F8                           SEM
+01FB83  BF BC FB 01          RTU_B1:  LDA   A,>AR_METIN,X
+01FB87  99 52 02                     STA   A,LCD,Y
+01FB8A  E8                           INX
+01FB8B  C8                           INY
+01FB8C  C0 08 00                     CPY   #8
+01FB8F  D0 F2                        BNE   RTU_B1
+01FB91  9C 22 06 7D                  LDM   #AR_SURE,AR_GOSTER
+01FB95  80 22                        BRA   RTU_EVET
+01FB97  9C 22 06 00                  LDM   #0,AR_GOSTER              ; APRS ekranı
+01FB9B  D8                           CLM
+01FB9C  20 89 27                     JSR   AP_EKRAN
+01FB9F  80 18                        BRA   RTU_EVET
+01FBA1                               .ASSUME M=1,X=0
+01FBA1  1A                   RTU_OGE: DEC   A                         ; X = 7 * (sec - 1)
+01FBA2  8D 27 06                     STA   A,AR_T
+01FBA5  0A                           ASL   A
+01FBA6  0A                           ASL   A
+01FBA7  0A                           ASL   A
+01FBA8  38                           SEC
+01FBA9  ED 27 06                     SBC   A,AR_T
+01FBAC  D8                           CLM
+01FBAD  29 FF 00                     AND   A,#$00FF
+01FBB0  AA                           TAX
+01FBB1  F8                           SEM
+01FBB2  20 46 FC                     JSR   AR_CAGRI_YAZ
+01FBB5  9C 22 06 7D                  LDM   #AR_SURE,AR_GOSTER
+01FBB9  D8                           CLM
+01FBBA  38                           SEC
+01FBBB  60                           RTS
+01FBBC  45 4D 50 54 59 20 …          .TEXT8 "EMPTY"
+01FBC4  42 4F 53 20 20 20 …          .TEXT8 "BOS"
+01FBCC                               .ASSUME M=1,X=0
+01FBCC  9C 27 06 00                  LDM   #0,AR_T                   ; öğe sırası
+01FBD0  A2 00 00                     LDX   #0                        ; X = öğenin başı
+01FBD3  AD 27 06                     LDA   A,AR_T
+01FBD6  CD 23 06                     CMP   A,AR_LN
+01FBD9  B0 28                        BCS   RLY_YOK
+01FBDB  DA                           PHX
+01FBDC  A0 00 00                     LDY   #0
+01FBDF  BD 00 05             RLY_K:  LDA   A,AR_LISTE,X
+01FBE2  D9 1B 06                     CMP   A,AR_YENI_ADR,Y
+01FBE5  D0 0E                        BNE   RLY_FARKLI
+01FBE7  E8                           INX
+01FBE8  C8                           INY
+01FBE9  C0 07 00                     CPY   #7
+01FBEC  D0 F1                        BNE   RLY_K
+01FBEE  FA                           PLX                             ; bulundu: önündekiler bir kayar, bu öğenin üstüne
+01FBEF  9C 46 05 01                  LDM   #1,DET_BULUNDU
+01FBF3  80 30                        BRA   RLY_KAYDIR0
+01FBF5  FA                           PLX
+01FBF6  D8                           CLM
+01FBF7  8A                           TXA
+01FBF8  18                           CLC
+01FBF9  69 07 00                     ADC   A,#7
+01FBFC  AA                           TAX
+01FBFD  F8                           SEM
+01FBFE  EE 27 06                     INC   AR_T
+01FC01  80 D0                        BRA   RLY_ARA
+01FC03  9C 46 05 00                  LDM   #0,DET_BULUNDU
+01FC07  AD 23 06                     LDA   A,AR_LN
+01FC0A  C9 08                        CMP   A,#AR_N_MAX
+01FC0C  B0 06                        BCS   RLY_DOLU
+01FC0E  EE 23 06                     INC   AR_LN
+01FC11  AD 23 06                     LDA   A,AR_LN
+01FC14  1A                           DEC   A                         ; kayacak öğe sayısı = yeni sayı - 1
+01FC15  8D 27 06                     STA   A,AR_T
+01FC18  0A                           ASL   A
+01FC19  0A                           ASL   A
+01FC1A  0A                           ASL   A
+01FC1B  38                           SEC
+01FC1C  ED 27 06                     SBC   A,AR_T
+01FC1F  D8                           CLM
+01FC20  29 FF 00                     AND   A,#$00FF
+01FC23  AA                           TAX                             ; X = kayacak bayt sayısı
+01FC24  F8                           SEM
+01FC25  20 D5 E7                     JSR   DET_KAYDIR                ; aprs_detay.inc: konum kayıtları da kayar (X korunur)
+01FC28  E0 00 00                     CPX   #0
+01FC2B  F0 09                        BEQ   RLY_KOY
+01FC2D  CA                           DEX
+01FC2E  BD 00 05                     LDA   A,AR_LISTE,X
+01FC31  9D 07 05                     STA   A,AR_LISTE+7,X
+01FC34  80 F2                        BRA   RLY_KAYDIR
+01FC36  A2 00 00                     LDX   #0
+01FC39  BD 1B 06             RLY_K3: LDA   A,AR_YENI_ADR,X
+01FC3C  9D 00 05                     STA   A,AR_LISTE,X
+01FC3F  E8                           INX
+01FC40  E0 07 00                     CPX   #7
+01FC43  D0 F4                        BNE   RLY_K3
+01FC45  60                           RTS
+01FC46                               .ASSUME M=1,X=0
+01FC46  A0 00 00                     LDY   #0                        ; LCD konumu
+01FC49  9C 27 06 06                  LDM   #6,AR_T
+01FC4D  BD 00 05             RCY_1:  LDA   A,AR_LISTE,X
+01FC50  4A                           LSR   A
+01FC51  C9 20                        CMP   A,#' '
+01FC53  F0 04                        BEQ   RCY_2
+01FC55  99 52 02                     STA   A,LCD,Y
+01FC58  C8                           INY
+01FC59  E8                   RCY_2:  INX
+01FC5A  CE 27 06                     DEC   AR_T
+01FC5D  D0 EE                        BNE   RCY_1
+01FC5F  BD 00 05                     LDA   A,AR_LISTE,X              ; SSID baytı
+01FC62  4A                           LSR   A
+01FC63  29 0F                        AND   A,#$0F
+01FC65  F0 30                        BEQ   RCY_DOLDUR
+01FC67  8D 27 06                     STA   A,AR_T
+01FC6A  C9 0A                        CMP   A,#10
+01FC6C  B0 0B                        BCS   RCY_IKI
+01FC6E  A9 2D                        LDA   A,#'-'
+01FC70  99 52 02                     STA   A,LCD,Y
+01FC73  C8                           INY
+01FC74  AD 27 06                     LDA   A,AR_T
+01FC77  80 17                        BRA   RCY_HANE
+01FC79  C0 06 00                     CPY   #6
+01FC7C  B0 06                        BCS   RCY_I1
+01FC7E  A9 2D                        LDA   A,#'-'
+01FC80  99 52 02                     STA   A,LCD,Y
+01FC83  C8                           INY
+01FC84  A9 31                RCY_I1: LDA   A,#'1'
+01FC86  99 52 02                     STA   A,LCD,Y
+01FC89  C8                           INY
+01FC8A  AD 27 06                     LDA   A,AR_T
+01FC8D  38                           SEC
+01FC8E  E9 0A                        SBC   A,#10
+01FC90  18                           CLC
+01FC91  69 30                        ADC   A,#'0'
+01FC93  99 52 02                     STA   A,LCD,Y
+01FC96  C8                           INY
+01FC97  C0 08 00                     CPY   #8
+01FC9A  B0 08                        BCS   RCY_SON
+01FC9C  A9 20                        LDA   A,#' '
+01FC9E  99 52 02                     STA   A,LCD,Y
+01FCA1  C8                           INY
+01FCA2  80 F3                        BRA   RCY_DOLDUR
+01FCA4  60                           RTS
+01FCA5                               .ASSUME M=1,X=0
+01FCA5  42 AD 32 01                  LDA   B,TX_DURUM
+01FCA9  42 C9 03                     CMP   B,#3
+01FCAC  90 5E                        BCC   TXB_0
+01FCAE  F0 21                        BEQ   TXB_TOPLA
+01FCB0  80 12                        BRA   TXB_SATIR                 ; $FF: satır sonuna kadar atla
+01FCB2  9C 35 01 03                  LDM   #3,TX_CEVAP
+01FCB6  9C FA 04 00                  LDM   #0,AR_Y_DURUM             ; tamponu bırak
+01FCBA  80 04                        BRA   TXB_ATLA
+01FCBC  9C 35 01 02                  LDM   #2,TX_CEVAP
+01FCC0  9C 32 01 FF                  LDM   #$FF,TX_DURUM
+01FCC4  C9 0D                        CMP   A,#13
+01FCC6  F0 04                        BEQ   TXB_SIFIR
+01FCC8  C9 0A                        CMP   A,#10
+01FCCA  D0 04                        BNE   TXB_SON
+01FCCC  9C 32 01 00                  LDM   #0,TX_DURUM
+01FCD0  60                           RTS
+01FCD1  42 AD FA 04                  LDA   B,AR_Y_DURUM              ; tampon hâlâ bizim mi (PTT tuşu kendi paketini kurabilir)
+01FCD5  42 C9 09                     CMP   B,#TX_TOPLA
+01FCD8  D0 E2                        BNE   TXB_MESGUL
+01FCDA  C9 0D                        CMP   A,#13
+01FCDC  F0 1C                        BEQ   TXB_BITTI
+01FCDE  C9 0A                        CMP   A,#10
+01FCE0  F0 18                        BEQ   TXB_BITTI
+01FCE2  C9 20                        CMP   A,#' '
+01FCE4  90 CC                        BCC   TXB_HATA
+01FCE6  C9 7F                        CMP   A,#$7F
+01FCE8  B0 C8                        BCS   TXB_HATA
+01FCEA  AE 33 01                     LDX   TX_I
+01FCED  E0 8A 00                     CPX   #AR_CER_N-2               ; FCS'e yer kalmalı
+01FCF0  B0 C0                        BCS   TXB_HATA
+01FCF2  9D 40 07                     STA   A,AR_CER,X
+01FCF5  E8                           INX
+01FCF6  8E 33 01                     STX   TX_I
+01FCF9  60                           RTS
+01FCFA  AE 33 01                     LDX   TX_I
+01FCFD  E0 17 00                     CPX   #TX_BILGI
+01FD00  F0 B0                        BEQ   TXB_HATA                  ; boş satır
+01FD02  9C FA 04 0A                  LDM   #TX_HAZIR,AR_Y_DURUM
+01FD06  9C 36 01 01                  LDM   #1,TX_ADIM
+01FD0A  80 C0                        BRA   TXB_SIFIR
+01FD0C  C9 0D                TXB_0:  CMP   A,#13
+01FD0E  F0 BC                        BEQ   TXB_SIFIR
+01FD10  C9 0A                        CMP   A,#10
+01FD12  F0 B8                        BEQ   TXB_SIFIR
+01FD14  42 C9 00                     CMP   B,#0
+01FD17  D0 09                        BNE   TXB_1
+01FD19  C9 54                        CMP   A,#'T'
+01FD1B  D0 A3                        BNE   TXB_ATLA
+01FD1D  9C 32 01 01                  LDM   #1,TX_DURUM
+01FD21  60                           RTS
+01FD22  42 C9 01             TXB_1:  CMP   B,#1
+01FD25  D0 0D                        BNE   TXB_2
+01FD27  C9 58                        CMP   A,#'X'
+01FD29  D0 95                        BNE   TXB_ATLA
+01FD2B  9C 32 01 02                  LDM   #2,TX_DURUM
+01FD2F  60                           RTS
+01FD30  80 8A                        BRA   TXB_MESGUL
+01FD32  80 8C                        BRA   TXB_ATLA
+01FD34  C9 3A                TXB_2:  CMP   A,#':'                    ; B = 2
+01FD36  D0 FA                        BNE   TXB_ATLA2
+01FD38  AD FA 04                     LDA   A,AR_Y_DURUM              ; tampon boş mu
+01FD3B  D0 F3                        BNE   TXB_MESGUL2
+01FD3D  AD 28 02                     LDA   A,RADYO_DURUM             ; alıyor mu
+01FD40  C9 04                        CMP   A,#4
+01FD42  B0 EC                        BCS   TXB_MESGUL2
+01FD44  AD A8 05                     LDA   A,AP_GONDER               ; AFSK gönderimi sürüyor mu
+01FD47  29 01                        AND   A,#$01
+01FD49  D0 E5                        BNE   TXB_MESGUL2
+01FD4B  9C FA 04 09                  LDM   #TX_TOPLA,AR_Y_DURUM      ; tampon bizim
+01FD4F  9C FE 04 00                  LDM   #0,AR_DETAY               ; (aprs_detay.inc: tampondaki çerçeve artık o istasyonun değil)
+01FD53  D8                           CLM
+01FD54  9C 33 01 17 00               LDM   #TX_BILGI,TX_I
+01FD59  F8                           SEM
+01FD5A  9C 32 01 03                  LDM   #3,TX_DURUM
+01FD5E  60                           RTS
+01FD5F                               .ASSUME M=1,X=0
+01FD5F  20 38 FE                     JSR   TX_CEVAP_YAZ
+01FD62  AD 36 01                     LDA   A,TX_ADIM
+01FD65  F0 13                        BEQ   TXI_SON
+01FD67  C9 02                        CMP   A,#2
+01FD69  F0 10                        BEQ   TXI_BEKLE
+01FD6B  AD FA 04                     LDA   A,AR_Y_DURUM              ; adım 1: satır hazır
+01FD6E  C9 0A                        CMP   A,#TX_HAZIR
+01FD70  F0 23                        BEQ   TXI_1
+01FD72  9C 35 01 02                  LDM   #2,TX_CEVAP               ; tampon elimizden gitti (PTT tuşu): satır kayboldu
+01FD76  9C 36 01 00                  LDM   #0,TX_ADIM
+01FD7A  60                           RTS
+01FD7B  AD FA 04                     LDA   A,AR_Y_DURUM
+01FD7E  C9 07                        CMP   A,#7
+01FD80  F0 F8                        BEQ   TXI_SON
+01FD82  9C 36 01 00                  LDM   #0,TX_ADIM
+01FD86  AD 30 01                     LDA   A,DG_SURE                 ; süre dolduysa verici açılmadı
+01FD89  F0 05                        BEQ   TXI_HATA2
+01FD8B  9C 35 01 01                  LDM   #1,TX_CEVAP
+01FD8F  60                           RTS
+01FD90  9C 35 01 03                  LDM   #3,TX_CEVAP
+01FD94  60                           RTS
+01FD95  AD 28 02             TXI_1:  LDA   A,RADYO_DURUM             ; yalnız almadayken (2..3): durum 1'de susturma biti
+01FD98  C9 02                        CMP   A,#2                      ; henüz okunmamış olabilir
+01FD9A  90 DE                        BCC   TXI_SON
+01FD9C  C9 04                        CMP   A,#4
+01FD9E  B0 DA                        BCS   TXI_SON
+01FDA0  2C 3E 02 20 D5               BBS   #$20,$023E,TXI_SON        ; kanalda sinyal: boşalmasını bekle
+01FDA5  AD 37 01                     LDA   A,TX_SUKUN                ; RX'te ~300 ms kanal boş kalmadı
+01FDA8  D0 D0                        BNE   TXI_SON
+01FDAA  D8                           CLM                             ; çağrımız -> AP_AD (EEPROM, AP_F = bu çerçeve)
+01FDAB  AD D1 05                     LDA   A,AP_F
+01FDAE  48                           PHA
+01FDAF  AD 25 06                     LDA   A,AR_D
+01FDB2  8D D1 05                     STA   A,AP_F
+01FDB5  A9 04 00                     LDA   A,#AB_CAGRI
+01FDB8  A0 0A 00                     LDY   #10
+01FDBB  20 97 29                     JSR   AP_ALAN_AD
+01FDBE  68                           PLA
+01FDBF  8D D1 05                     STA   A,AP_F
+01FDC2  F8                           SEM
+01FDC3  A2 00 00                     LDX   #0                        ; hedef APIZCI
+01FDC6  BF 2F 29 01          TXI_2:  LDA   A,>AP_HEDEF,X
+01FDCA  9D 40 07                     STA   A,AR_CER,X
+01FDCD  E8                           INX
+01FDCE  E0 07 00                     CPX   #7
+01FDD1  D0 F3                        BNE   TXI_2
+01FDD3  20 C0 2A                     JSR   AP_CAGRI_YAZ              ; gönderen (X = 7 -> 14)
+01FDD6  B0 2F                        BCS   TXI_HATA
+01FDD8  A2 00 00                     LDX   #0                        ; WIDE2-1, UI, PID yok
+01FDDB  BF 8E FE 01          TXI_3:  LDA   A,>TX_YOL,X
+01FDDF  9D 4E 07                     STA   A,AR_CER+14,X
+01FDE2  E8                           INX
+01FDE3  E0 09 00                     CPX   #9
+01FDE6  D0 F3                        BNE   TXI_3
+01FDE8  D8                           CLM
+01FDE9  AD 33 01                     LDA   A,TX_I
+01FDEC  8D C7 05                     STA   A,AP_UZ
+01FDEF  20 5D 2C                     JSR   AP_FCS                    ; FCS ekler, AP_UZ += 2
+01FDF2  F8                           SEM
+01FDF3  9C FA 04 07                  LDM   #7,AR_Y_DURUM             ; APRS_PTT gönderir (aprs_digi.inc ile aynı yol)
+01FDF7  9C 30 01 5E                  LDM   #94,DG_SURE               ; ~3 s'de verici açılmazsa bırakılır (DG_ZAMAN)
+01FDFB  D8                           CLM
+01FDFC  0C 44 02 04 00               SEB   #F_PTT_APRS,PTT_ISTEK
+01FE01  F8                           SEM
+01FE02  9C 36 01 02                  LDM   #2,TX_ADIM
+01FE06  60                           RTS
+01FE07  9C FA 04 00                  LDM   #0,AR_Y_DURUM             ; çağrı işareti geçersiz: gönderme
+01FE0B  9C 36 01 00                  LDM   #0,TX_ADIM
+01FE0F  9C 35 01 03                  LDM   #3,TX_CEVAP
+01FE13  60                           RTS
+01FE14                               .ASSUME M=1,X=0
+01FE14  AD 28 02                     LDA   A,RADYO_DURUM
+01FE17  C9 02                        CMP   A,#2
+01FE19  90 18                        BCC   TS_KUR
+01FE1B  C9 04                        CMP   A,#4
+01FE1D  B0 14                        BCS   TS_KUR
+01FE1F  2C 3E 02 20 0F               BBS   #$20,$023E,TS_KUR
+01FE24  AD 37 01                     LDA   A,TX_SUKUN
+01FE27  38                           SEC
+01FE28  ED F7 04                     SBC   A,AP_FARK
+01FE2B  B0 02                        BCS   TS_1
+01FE2D  A9 00                        LDA   A,#0
+01FE2F  8D 37 01             TS_1:   STA   A,TX_SUKUN
+01FE32  60                           RTS
+01FE33  9C 37 01 0A          TS_KUR: LDM   #10,TX_SUKUN              ; ~320 ms
+01FE37  60                           RTS
+01FE38                               .ASSUME M=1,X=0
+01FE38  AD 35 01                     LDA   A,TX_CEVAP
+01FE3B  F0 32                        BEQ   TCY_SON
+01FE3D  AD FA 04                     LDA   A,AR_Y_DURUM
+01FE40  F0 04                        BEQ   TCY_1
+01FE42  C9 07                        CMP   A,#7
+01FE44  90 29                        BCC   TCY_SON
+01FE46  20 CE 1A             TCY_1:  JSR   AY_YER                    ; C = 0: yer var
+01FE49  B0 24                        BCS   TCY_SON
+01FE4B  AD 35 01                     LDA   A,TX_CEVAP
+01FE4E  A2 00 00                     LDX   #0                        ; "TX:OK"
+01FE51  C9 02                        CMP   A,#2
+01FE53  90 0A                        BCC   TCY_2
+01FE55  F0 05                        BEQ   TCY_M
+01FE57  A2 14 00                     LDX   #TXC_HATA-TXC_OK
+01FE5A  80 03                        BRA   TCY_2
+01FE5C  A2 08 00             TCY_M:  LDX   #TXC_MESGUL-TXC_OK
+01FE5F  9C 35 01 00          TCY_2:  LDM   #0,TX_CEVAP
+01FE63  BF 70 FE 01          TCY_3:  LDA   A,>TXC_OK,X
+01FE67  F0 06                        BEQ   TCY_SON
+01FE69  20 16 1B                     JSR   AY_KOY
+01FE6C  E8                           INX
+01FE6D  80 F4                        BRA   TCY_3
+01FE6F  60                           RTS
+01FE70  54 58 3A 4F 4B 0D …  TXC_OK:     .BYTE "TX:OK",13,10,0
+01FE78  54 58 3A 4D 45 53 …  TXC_MESGUL: .BYTE "TX:MESGUL",13,10,0
+01FE84  54 58 3A 48 41 54 …  TXC_HATA:   .BYTE "TX:HATA",13,10,0
+01FE8E  AE 92 88 8A 64 40 …  TX_YOL: .BYTE 'W'*2,'I'*2,'D'*2,'E'*2,'2'*2,' '*2,$63      ; WIDE2-1, son adres
+01FE95  03 F0                        .BYTE $03,$F0
+01FE97                               .ORG $012400                    ; bank 1 boş alanı (açılış ekranı $012000'de)
 012400                               .ORG $002028                    ; VEC_TB1
 002028                               .EXPECT $5C,$27,$C6,$01
 002028  5C 00 24 01                  JMPL  AFSK_TB1
@@ -4150,7 +4343,7 @@
 0126E5  C8                           INY
 0126E6  C0 08 00                     CPY   #8
 0126E9  D0 F2                        BNE   AMY_1
-0126EB  4C 56 23                     JMP   GPS_EKRAN                 ; gps.inc: GPS konumu varken GPS yazar
+0126EB  4C 5C 23                     JMP   GPS_EKRAN                 ; gps.inc: GPS konumu varken GPS yazar
 0126EE  41 50 52 53 20 54 …          .TEXT8 "APRS TX"                ; 0
 0126F6  41 50 52 53 20 4F …          .TEXT8 "APRS OK"                ; 8
 0126FE  41 50 52 53 20 41 …          .TEXT8 "APRS AKT"               ; 16 (APRS aktif)
@@ -4188,7 +4381,7 @@
 01277B                               .ASSUME M=0,X=0
 01277B  A3 04                        LDA   A,$04,S
 01277D  48                           PHA
-01277E  20 2E FB                     JSR   AR_TUS                    ; '*' / '#': duyulanlar listesi (aprs_rx.inc)
+01277E  20 31 FB                     JSR   AR_TUS                    ; '*' / '#': duyulanlar listesi (aprs_rx.inc)
 012781  B0 03                        BCS   ATS_SON
 012783  20 89 27                     JSR   AP_EKRAN
 012786  D8                           CLM
@@ -4905,74 +5098,83 @@
 012DCF  8D F7 04                     STA   A,AP_FARK
 012DD2  AD 57 04                     LDA   A,TIK_32MS
 012DD5  8D F6 04                     STA   A,AP_SONTIK
-012DD8  20 75 25                     JSR   AP_HAZIR                  ; paket hazır değilse sayma
-012DDB  F0 03                        BEQ   AOZ_H
-012DDD  4C 75 2E                     JMP   AOZ_SON
-012DE0  AD F8 04             AOZ_H:  LDA   A,AP_OTO                  ; istek bekliyor (otomatik ya da 1 uzun basış; aralık 0
-012DE3  D0 22                        BNE   AOZ_BEKLE                 ; olsa da süresi dolarsa bırakılır)
-012DE5  AD D4 03                     LDA   A,AP_SIMDI                ; 1 uzun basış: aralık ve kanal beklenmez
-012DE8  F0 0D                        BEQ   AOZ_N
-012DEA  AD 28 02                     LDA   A,RADYO_DURUM             ; gönderirken değil
-012DED  C9 04                        CMP   A,#4
-012DEF  B0 03                        BCS   AOZ_SONJ
-012DF1  4C 59 2E                     JMP   AOZ_DIGI
-012DF4  4C 75 2E                     JMP   AOZ_SON
-012DF7  D8                   AOZ_N:  CLM
-012DF8  AD F0 04                     LDA   A,AP_ARALIK
-012DFB  F0 78                        BEQ   AOZ_SON
-012DFD  F8                           SEM
-012DFE  AD ED 04                     LDA   A,AP_AYAR                 ; APRS TR ya da DG açık (aprs_ayar.inc); DG: digi konumu
-012E01  29 03                        AND   A,#AYAR_TR|AYAR_DG
-012E03  F0 70                        BEQ   AOZ_SON
-012E05  80 21                        BRA   AOZ_SAY
-012E07                               .ASSUME M=1,X=0
-012E07  AD F9 04                     LDA   A,AP_OTO_SURE             ; istek bekliyor: süresi dolarsa bırak
-012E0A  38                           SEC
-012E0B  ED F7 04                     SBC   A,AP_FARK
-012E0E  B0 02                        BCS   AOZ_S1
-012E10  A9 00                        LDA   A,#0
-012E12  8D F9 04             AOZ_S1: STA   A,AP_OTO_SURE
-012E15  D0 5E                        BNE   AOZ_SON
-012E17  9C F8 04 00                  LDM   #0,AP_OTO
-012E1B  D8                           CLM
-012E1C  1C 44 02 04 00               CLB   #F_PTT_APRS,PTT_ISTEK
-012E21  9C F2 04 00 00               LDM   #0,AP_SANIYE
-012E26  80 4D                        BRA   AOZ_SON
-012E28                               .ASSUME M=1,X=0
-012E28  AD F7 04                     LDA   A,AP_FARK                 ; (AP_FARK bozulmasın: AR_ISLE ve DG_ZAMAN da kullanıyor)
-012E2B  F0 48                        BEQ   AOZ_SON
-012E2D  8D DD 05                     STA   A,AP_T2
-012E30  D8                           CLM
-012E31  AD F4 04             AOZ_1:  LDA   A,AP_MS                   ; her adım 32 ms
-012E34  18                           CLC
-012E35  69 20 00                     ADC   A,#32
-012E38  C9 E8 03                     CMP   A,#1000
-012E3B  90 06                        BCC   AOZ_2
-012E3D  E9 E8 03                     SBC   A,#1000
-012E40  EE F2 04                     INC   AP_SANIYE
-012E43  8D F4 04             AOZ_2:  STA   A,AP_MS
-012E46  F8                           SEM
-012E47  CE DD 05                     DEC   AP_T2
-012E4A  D8                           CLM
-012E4B  D0 E4                        BNE   AOZ_1
-012E4D  20 5A F3                     JSR   HZ_DOLDU                  ; aralık (hıza göre) ya da mesafe doldu mu (aprs_hiz.inc)
-012E50  90 23                        BCC   AOZ_SON
-012E52  2C 3E 02 20 00 1D            BBS   #$0020,$023E,AOZ_SON      ; kanalda sinyal: ilk boşluğu bekle
-012E58  F8                           SEM
-012E59                               .ASSUME M=1,X=0                 ; ortak); digi gönderim bekliyorsa (7) ikisi birlikte gider
-012E59  AD FA 04                     LDA   A,AR_Y_DURUM
-012E5C  F0 04                        BEQ   AOZ_ISTE
-012E5E  C9 07                        CMP   A,#7
-012E60  D0 13                        BNE   AOZ_SON
-012E62  9C D4 03 00                  LDM   #0,AP_SIMDI
-012E66  D8                           CLM
-012E67  0C 44 02 04 00               SEB   #F_PTT_APRS,PTT_ISTEK     ; zamanı geldi: PTT isteği
-012E6C  F8                           SEM
-012E6D  9C F8 04 01                  LDM   #1,AP_OTO
-012E71  9C F9 04 5E                  LDM   #94,AP_OTO_SURE           ; ~3 s
-012E75  D8                           CLM
-012E76  60                           RTS
-012E77                               .ORG $00F628                    ; durum 12 (PTT bırakıldı): kimlik gönder
+012DD8  20 14 FE                     JSR   TX_SUKUT                  ; (TA2APL) aprs_tx.inc: kanal ne kadar süredir boş
+012DDB  20 75 25                     JSR   AP_HAZIR                  ; paket hazır değilse sayma
+012DDE  F0 03                        BEQ   AOZ_H
+012DE0  4C 8A 2E                     JMP   AOZ_SON
+012DE3  AD F8 04             AOZ_H:  LDA   A,AP_OTO                  ; istek bekliyor (otomatik ya da 1 uzun basış; aralık 0
+012DE6  D0 22                        BNE   AOZ_BEKLE                 ; olsa da süresi dolarsa bırakılır)
+012DE8  AD D4 03                     LDA   A,AP_SIMDI                ; 1 uzun basış: aralık ve kanal beklenmez
+012DEB  F0 0D                        BEQ   AOZ_N
+012DED  AD 28 02                     LDA   A,RADYO_DURUM             ; gönderirken değil
+012DF0  C9 04                        CMP   A,#4
+012DF2  B0 03                        BCS   AOZ_SONJ
+012DF4  4C 5C 2E                     JMP   AOZ_DIGI
+012DF7  4C 8A 2E                     JMP   AOZ_SON
+012DFA  D8                   AOZ_N:  CLM
+012DFB  AD F0 04                     LDA   A,AP_ARALIK
+012DFE  F0 F7                        BEQ   AOZ_SONJ
+012E00  F8                           SEM
+012E01  AD ED 04                     LDA   A,AP_AYAR                 ; APRS TR ya da DG açık (aprs_ayar.inc); DG: digi konumu
+012E04  29 03                        AND   A,#AYAR_TR|AYAR_DG
+012E06  F0 EF                        BEQ   AOZ_SONJ
+012E08  80 21                        BRA   AOZ_SAY
+012E0A                               .ASSUME M=1,X=0
+012E0A  AD F9 04                     LDA   A,AP_OTO_SURE             ; istek bekliyor: süresi dolarsa bırak
+012E0D  38                           SEC
+012E0E  ED F7 04                     SBC   A,AP_FARK
+012E11  B0 02                        BCS   AOZ_S1
+012E13  A9 00                        LDA   A,#0
+012E15  8D F9 04             AOZ_S1: STA   A,AP_OTO_SURE
+012E18  D0 70                        BNE   AOZ_SON
+012E1A  9C F8 04 00                  LDM   #0,AP_OTO
+012E1E  D8                           CLM
+012E1F  1C 44 02 04 00               CLB   #F_PTT_APRS,PTT_ISTEK
+012E24  9C F2 04 00 00               LDM   #0,AP_SANIYE
+012E29  80 5F                        BRA   AOZ_SON
+012E2B                               .ASSUME M=1,X=0
+012E2B  AD F7 04                     LDA   A,AP_FARK                 ; (AP_FARK bozulmasın: AR_ISLE ve DG_ZAMAN da kullanıyor)
+012E2E  F0 5A                        BEQ   AOZ_SON
+012E30  8D DD 05                     STA   A,AP_T2
+012E33  D8                           CLM
+012E34  AD F4 04             AOZ_1:  LDA   A,AP_MS                   ; her adım 32 ms
+012E37  18                           CLC
+012E38  69 20 00                     ADC   A,#32
+012E3B  C9 E8 03                     CMP   A,#1000
+012E3E  90 06                        BCC   AOZ_2
+012E40  E9 E8 03                     SBC   A,#1000
+012E43  EE F2 04                     INC   AP_SANIYE
+012E46  8D F4 04             AOZ_2:  STA   A,AP_MS
+012E49  F8                           SEM
+012E4A  CE DD 05                     DEC   AP_T2
+012E4D  D8                           CLM
+012E4E  D0 E4                        BNE   AOZ_1
+012E50  20 5A F3                     JSR   HZ_DOLDU                  ; aralık (hıza göre) ya da mesafe doldu mu (aprs_hiz.inc)
+012E53  90 35                        BCC   AOZ_SON
+012E55  2C 3E 02 20 00 2F            BBS   #$0020,$023E,AOZ_SON      ; kanalda sinyal: ilk boşluğu bekle
+012E5B  F8                           SEM
+012E5C                               .ASSUME M=1,X=0                 ; ortak); digi gönderim bekliyorsa (7) ikisi birlikte gider
+012E5C  AD FA 04                     LDA   A,AR_Y_DURUM
+012E5F  F0 06                        BEQ   AOZ_BOS
+012E61  C9 07                        CMP   A,#7
+012E63  D0 25                        BNE   AOZ_SON
+012E65  80 10                        BRA   AOZ_ISTE
+012E67  AD 28 02                     LDA   A,RADYO_DURUM             ; kapanırken (>= 4) istek durum 8'de bekleyip ~3 s sonra
+012E6A  C9 02                        CMP   A,#2                      ; düşüyordu; RX'e dönünce hemen istenirse susturma biti
+012E6C  90 1C                        BCC   AOZ_SON                   ; henüz kurulmamış olabiliyor, başlayan paketin üstüne basıyordu
+012E6E  C9 04                        CMP   A,#4
+012E70  B0 18                        BCS   AOZ_SON
+012E72  AD 37 01                     LDA   A,TX_SUKUN                ; RX'te ~300 ms kanal boş kalmadan isteme
+012E75  D0 13                        BNE   AOZ_SON
+012E77  9C D4 03 00                  LDM   #0,AP_SIMDI
+012E7B  D8                           CLM
+012E7C  0C 44 02 04 00               SEB   #F_PTT_APRS,PTT_ISTEK     ; zamanı geldi: PTT isteği
+012E81  F8                           SEM
+012E82  9C F8 04 01                  LDM   #1,AP_OTO
+012E86  9C F9 04 5E                  LDM   #94,AP_OTO_SURE           ; ~3 s
+012E8A  D8                           CLM
+012E8B  60                           RTS
+012E8C                               .ORG $00F628                    ; durum 12 (PTT bırakıldı): kimlik gönder
 00F628                               .EXPECT $22,$5B,$E6,$00         ; JSRL F_00E65B
 00F628  EA EA EA EA                  .BYTE $EA,$EA,$EA,$EA           ; NOP
 00F62C  00 00 00 00 00 00 …          .ORG $00F67A                    ; durum 7: çağrı / transpond gönder
@@ -4983,7 +5185,7 @@
 00EBF2  EA EA EA EA                  .BYTE $EA,$EA,$EA,$EA
 00EBF6                               .ORG $00202C                    ; VEC_TA1: karar kesmesi yerine boş kesme
 00202C                               .EXPECT $5C,$C0,$C6,$01         ; JMPL L_01C6C0
-00202C  5C 77 2E 01                  JMPL  SC_TA1
+00202C  5C 8C 2E 01                  JMPL  SC_TA1
 002030  00 00 00 00 00 00 …          .ORG $003964                    ; # menüsü: numara tamam -> çağır
 003964                               .EXPECT $0C,$44,$02,$01,$00     ; SEB #$0001,$0244
 003964  EA EA EA EA EA               .BYTE $EA,$EA,$EA,$EA,$EA
@@ -4998,8 +5200,8 @@
 006900                               .SERBEST $01BBE4,$01C627-$01BBE4,$A3,$04,$0B,$5B,$84,$00           ; F_01BBE4
 006900                               .SERBEST $01C6C0,$01C8DE-$01C6C0,$C2,$39,$EB,$3F,$89,$C2,$00       ; TA1 kesmesi
 006900  00 00 00 00 00 00 …          .ORG SC_KOD_ADRES
-012E77  40                   SC_TA1: RTI
-012E78                               .ORG $00EFF1
+012E8C  40                   SC_TA1: RTI
+012E8D                               .ORG $00EFF1
 00EFF1                               .EXPECT $F8,$3A,$8D,$0A
 00EFF1                               .ASSUME M=0,X=0
 00EFF1  5C 80 20 01                  JMPL  TT_BEKLEME
@@ -5220,185 +5422,188 @@
 0121D4  85 00                        STA   A,$00                     ; firmware'in yaptığı (D = kesmenin çerçevesi)
 0121D6  DA                           PHX
 0121D7  5A                           PHY
-0121D8  20 E1 21                     JSR   GPS_BAYT
-0121DB  7A                           PLY
-0121DC  FA                           PLX
-0121DD  5C 90 94 01                  JMPL  GPS_RX_DON
-0121E1                               .ASSUME M=1,X=0
-0121E1  C9 24                        CMP   A,#'$'
-0121E3  D0 34                        BNE   GB_1
-0121E5  9C 6C 05 00                  LDM   #0,GPS_ALAN
-0121E9  9C 6D 05 00                  LDM   #0,GPS_I
-0121ED  1C 6E 05 0C                  CLB   #G_CUMLE|G_DURUM_A,GPS_DURUM      ; yeni cümle
-0121F1  3C 6E 05 01 22               BBC   #G_YAKALA,GPS_DURUM,GB_D1
-0121F6  1C 6E 05 60                  CLB   #G_GUNEY|G_BATI,GPS_DURUM
-0121FA  D8                           CLM
-0121FB  9C CC 07 00 00               LDM   #0,GPS_EN
-012200  9C CE 07 00 00               LDM   #0,GPS_EN+2
-012205  9C D0 07 00 00               LDM   #0,GPS_EN+4
-01220A  9C D2 07 00 00               LDM   #0,GPS_EN+6
-01220F  F8                           SEM
-012210  9C D4 07 00                  LDM   #0,GPS_EN+8
-012214  0C 6E 05 04                  SEB   #G_CUMLE,GPS_DURUM        ; istek varken cümleyi izle
-012218  60                   GB_D1:  RTS
-012219  2C 6E 05 04 01       GB_1:   BBS   #G_CUMLE,GPS_DURUM,GB_2
-01221E  60                           RTS
-01221F  C9 2C                GB_2:   CMP   A,#','
-012221  D0 03                        BNE   GB_3
-012223  4C 07 23                     JMP   GB_VIRGUL
-012226  C9 2A                GB_3:   CMP   A,#'*'
-012228  F0 26                        BEQ   GB_BITIRJ
-01222A  C9 20                        CMP   A,#' '
-01222C  90 22                        BCC   GB_BITIRJ
-01222E  A8                           TAY                             ; Y = karakter
-01222F  AD 6C 05                     LDA   A,GPS_ALAN
-012232  F0 1F                        BEQ   GB_BASLIK
-012234  C9 02                        CMP   A,#2
-012236  F0 38                        BEQ   GB_DURUMA
-012238  C9 03                        CMP   A,#3
-01223A  F0 3E                        BEQ   GB_ENLEM
-01223C  C9 04                        CMP   A,#4
-01223E  F0 66                        BEQ   GB_KG
-012240  C9 05                        CMP   A,#5
-012242  F0 49                        BEQ   GB_BOYLAM
-012244  C9 06                        CMP   A,#6
-012246  F0 68                        BEQ   GB_DB
-012248  C9 07                        CMP   A,#7
-01224A  F0 01                        BEQ   GB_HIZJ
-01224C  60                           RTS
-01224D  4C BA 22                     JMP   GB_HIZ
-012250  4C 4E 23                     JMP   GB_BITIR
-012253  AD 6D 05                     LDA   A,GPS_I
-012256  EE 6D 05                     INC   GPS_I
-012259  C9 02                        CMP   A,#2
-01225B  90 5C                        BCC   GB_SON
-01225D  C9 05                        CMP   A,#5
-01225F  B0 58                        BCS   GB_SON
-012261  D8                           CLM
-012262  29 FF 00                     AND   A,#$00FF
-012265  AA                           TAX
-012266  F8                           SEM
-012267  98                           TYA
-012268  DF 51 23 01                  CMP   A,>GB_RMC-2,X
-01226C  F0 4B                        BEQ   GB_SON
-01226E  80 E0                        BRA   GB_BITIRJ
-012270  98                           TYA
-012271  C9 41                        CMP   A,#'A'
-012273  D0 44                        BNE   GB_SON
-012275  0C 6E 05 08                  SEB   #G_DURUM_A,GPS_DURUM
-012279  60                           RTS
-01227A  A2 00 00                     LDX   #0
-01227D  AD 6D 05                     LDA   A,GPS_I
-012280  C9 07                        CMP   A,#7
-012282  B0 35                        BCS   GB_SON
-012284  EE 6D 05                     INC   GPS_I
-012287  C9 04                        CMP   A,#4
-012289  F0 15                        BEQ   GB_NOKTA
-01228B  80 48                        BRA   GB_HANE
-01228D  A2 03 00                     LDX   #3
-012290  AD 6D 05                     LDA   A,GPS_I
-012293  C9 08                        CMP   A,#8
-012295  B0 22                        BCS   GB_SON
-012297  EE 6D 05                     INC   GPS_I
-01229A  C9 05                        CMP   A,#5
-01229C  F0 02                        BEQ   GB_NOKTA
-01229E  80 35                        BRA   GB_HANE
-0122A0  98                           TYA
-0122A1  C9 2E                        CMP   A,#'.'
-0122A3  D0 AB                        BNE   GB_BITIRJ
-0122A5  60                           RTS
-0122A6  98                   GB_KG:  TYA
-0122A7  C9 53                        CMP   A,#'S'
-0122A9  D0 0E                        BNE   GB_SON
-0122AB  0C 6E 05 20                  SEB   #G_GUNEY,GPS_DURUM
-0122AF  60                           RTS
-0122B0  98                   GB_DB:  TYA
-0122B1  C9 57                        CMP   A,#'W'
-0122B3  D0 04                        BNE   GB_SON
-0122B5  0C 6E 05 40                  SEB   #G_BATI,GPS_DURUM
-0122B9  60                   GB_SON: RTS
-0122BA  98                           TYA
-0122BB  C9 2E                        CMP   A,#'.'
-0122BD  D0 05                        BNE   GBH_1
-0122BF  9C 6D 05 80                  LDM   #$80,GPS_I
-0122C3  60                           RTS
-0122C4  A2 06 00             GBH_1:  LDX   #6
-0122C7  AD 6D 05                     LDA   A,GPS_I
-0122CA  C9 81                        CMP   A,#$81
-0122CC  F0 EB                        BEQ   GB_SON
-0122CE  EE 6D 05                     INC   GPS_I
-0122D1  C9 04                        CMP   A,#4
-0122D3  F0 79                        BEQ   GB_BITIR
-0122D5  98                           TYA
-0122D6  38                           SEC
-0122D7  E9 30                        SBC   A,#'0'
-0122D9  C9 0A                        CMP   A,#10
-0122DB  B0 71                        BCS   GB_BITIR
-0122DD  D8                           CLM
-0122DE  29 FF 00                     AND   A,#$00FF
-0122E1  48                           PHA
-0122E2  BD CC 07                     LDA   A,GPS_EN,X
-0122E5  89 09 0A 00                  MPY   #10                       ; B:A
-0122E9  18                           CLC
-0122EA  63 01                        ADC   A,$01,S
-0122EC  9D CC 07                     STA   A,GPS_EN,X
-0122EF  89 28                        XAB
-0122F1  69 00 00                     ADC   A,#0
-0122F4  83 01                        STA   A,$01,S                   ; üst bayta eklenecek
-0122F6  F8                           SEM
-0122F7  BD CE 07                     LDA   A,GPS_EN+2,X
-0122FA  89 09 0A                     MPY   #10
-0122FD  18                           CLC
-0122FE  63 01                        ADC   A,$01,S
-012300  9D CE 07                     STA   A,GPS_EN+2,X
-012303  D8                           CLM
-012304  68                           PLA
-012305  F8                           SEM
-012306  60                           RTS
-012307  AD 6C 05                     LDA   A,GPS_ALAN
-01230A  C9 03                        CMP   A,#3
-01230C  D0 09                        BNE   GBV_1
-01230E  AD 6D 05                     LDA   A,GPS_I                   ; enlem tam mı
-012311  C9 07                        CMP   A,#7
-012313  D0 39                        BNE   GB_BITIR
-012315  80 11                        BRA   GBV_ILERI
-012317  C9 05                GBV_1:  CMP   A,#5
-012319  D0 09                        BNE   GBV_2
-01231B  AD 6D 05                     LDA   A,GPS_I
-01231E  C9 08                        CMP   A,#8
-012320  D0 2C                        BNE   GB_BITIR
-012322  80 04                        BRA   GBV_ILERI
-012324  C9 07                GBV_2:  CMP   A,#7
-012326  F0 08                        BEQ   GBV_TAMAM
-012328  EE 6C 05                     INC   GPS_ALAN
-01232B  9C 6D 05 00                  LDM   #0,GPS_I
-01232F  60                           RTS
-012330  3C 6E 05 08 19               BBC   #G_DURUM_A,GPS_DURUM,GB_BITIR
-012335  AD 6D 05                     LDA   A,GPS_I                   ; ondalık hane gelmediyse x 10
-012338  C9 81                        CMP   A,#$81
-01233A  F0 09                        BEQ   GBV_T1
-01233C  A2 06 00                     LDX   #6
-01233F  A0 30 00                     LDY   #'0'
-012342  20 D5 22                     JSR   GB_HANE
-012345  1C 6E 05 05          GBV_T1: CLB   #G_YAKALA|G_CUMLE,GPS_DURUM
-012349  0C 6E 05 10                  SEB   #G_YENI,GPS_DURUM
-01234D  60                           RTS
-01234E  1C 6E 05 04                  CLB   #G_CUMLE,GPS_DURUM
-012352  60                           RTS
-012353  52 4D 43             GB_RMC: .BYTE 'R','M','C'
-012356                               .ASSUME M=0,X=0
-012356  F8                           SEM
-012357  3C 6E 05 02 17               BBC   #G_GECERLI,GPS_DURUM,GE_SON
-01235C  AD 52 02                     LDA   A,LCD
-01235F  C9 41                        CMP   A,#'A'
-012361  D0 10                        BNE   GE_SON
-012363  9C 52 02 47                  LDM   #'G',LCD
-012367  9C 53 02 50                  LDM   #'P',LCD+1
-01236B  9C 54 02 53                  LDM   #'S',LCD+2
-01236F  9C 55 02 20                  LDM   #' ',LCD+3
-012373  D8                   GE_SON: CLM
-012374  60                           RTS
-012375                               .ORG $00E0E1                    ; F_00E0E1: LDA A,$04,S / PHD / TAD
+0121D8  20 E7 21                     JSR   GPS_BAYT
+0121DB  F8                           SEM
+0121DC  A5 00                        LDA   A,$00                     ; aprs_tx.inc: "TX:" satırı
+0121DE  20 A5 FC                     JSR   TX_BAYT
+0121E1  7A                           PLY
+0121E2  FA                           PLX
+0121E3  5C 90 94 01                  JMPL  GPS_RX_DON
+0121E7                               .ASSUME M=1,X=0
+0121E7  C9 24                        CMP   A,#'$'
+0121E9  D0 34                        BNE   GB_1
+0121EB  9C 6C 05 00                  LDM   #0,GPS_ALAN
+0121EF  9C 6D 05 00                  LDM   #0,GPS_I
+0121F3  1C 6E 05 0C                  CLB   #G_CUMLE|G_DURUM_A,GPS_DURUM      ; yeni cümle
+0121F7  3C 6E 05 01 22               BBC   #G_YAKALA,GPS_DURUM,GB_D1
+0121FC  1C 6E 05 60                  CLB   #G_GUNEY|G_BATI,GPS_DURUM
+012200  D8                           CLM
+012201  9C CC 07 00 00               LDM   #0,GPS_EN
+012206  9C CE 07 00 00               LDM   #0,GPS_EN+2
+01220B  9C D0 07 00 00               LDM   #0,GPS_EN+4
+012210  9C D2 07 00 00               LDM   #0,GPS_EN+6
+012215  F8                           SEM
+012216  9C D4 07 00                  LDM   #0,GPS_EN+8
+01221A  0C 6E 05 04                  SEB   #G_CUMLE,GPS_DURUM        ; istek varken cümleyi izle
+01221E  60                   GB_D1:  RTS
+01221F  2C 6E 05 04 01       GB_1:   BBS   #G_CUMLE,GPS_DURUM,GB_2
+012224  60                           RTS
+012225  C9 2C                GB_2:   CMP   A,#','
+012227  D0 03                        BNE   GB_3
+012229  4C 0D 23                     JMP   GB_VIRGUL
+01222C  C9 2A                GB_3:   CMP   A,#'*'
+01222E  F0 26                        BEQ   GB_BITIRJ
+012230  C9 20                        CMP   A,#' '
+012232  90 22                        BCC   GB_BITIRJ
+012234  A8                           TAY                             ; Y = karakter
+012235  AD 6C 05                     LDA   A,GPS_ALAN
+012238  F0 1F                        BEQ   GB_BASLIK
+01223A  C9 02                        CMP   A,#2
+01223C  F0 38                        BEQ   GB_DURUMA
+01223E  C9 03                        CMP   A,#3
+012240  F0 3E                        BEQ   GB_ENLEM
+012242  C9 04                        CMP   A,#4
+012244  F0 66                        BEQ   GB_KG
+012246  C9 05                        CMP   A,#5
+012248  F0 49                        BEQ   GB_BOYLAM
+01224A  C9 06                        CMP   A,#6
+01224C  F0 68                        BEQ   GB_DB
+01224E  C9 07                        CMP   A,#7
+012250  F0 01                        BEQ   GB_HIZJ
+012252  60                           RTS
+012253  4C C0 22                     JMP   GB_HIZ
+012256  4C 54 23                     JMP   GB_BITIR
+012259  AD 6D 05                     LDA   A,GPS_I
+01225C  EE 6D 05                     INC   GPS_I
+01225F  C9 02                        CMP   A,#2
+012261  90 5C                        BCC   GB_SON
+012263  C9 05                        CMP   A,#5
+012265  B0 58                        BCS   GB_SON
+012267  D8                           CLM
+012268  29 FF 00                     AND   A,#$00FF
+01226B  AA                           TAX
+01226C  F8                           SEM
+01226D  98                           TYA
+01226E  DF 57 23 01                  CMP   A,>GB_RMC-2,X
+012272  F0 4B                        BEQ   GB_SON
+012274  80 E0                        BRA   GB_BITIRJ
+012276  98                           TYA
+012277  C9 41                        CMP   A,#'A'
+012279  D0 44                        BNE   GB_SON
+01227B  0C 6E 05 08                  SEB   #G_DURUM_A,GPS_DURUM
+01227F  60                           RTS
+012280  A2 00 00                     LDX   #0
+012283  AD 6D 05                     LDA   A,GPS_I
+012286  C9 07                        CMP   A,#7
+012288  B0 35                        BCS   GB_SON
+01228A  EE 6D 05                     INC   GPS_I
+01228D  C9 04                        CMP   A,#4
+01228F  F0 15                        BEQ   GB_NOKTA
+012291  80 48                        BRA   GB_HANE
+012293  A2 03 00                     LDX   #3
+012296  AD 6D 05                     LDA   A,GPS_I
+012299  C9 08                        CMP   A,#8
+01229B  B0 22                        BCS   GB_SON
+01229D  EE 6D 05                     INC   GPS_I
+0122A0  C9 05                        CMP   A,#5
+0122A2  F0 02                        BEQ   GB_NOKTA
+0122A4  80 35                        BRA   GB_HANE
+0122A6  98                           TYA
+0122A7  C9 2E                        CMP   A,#'.'
+0122A9  D0 AB                        BNE   GB_BITIRJ
+0122AB  60                           RTS
+0122AC  98                   GB_KG:  TYA
+0122AD  C9 53                        CMP   A,#'S'
+0122AF  D0 0E                        BNE   GB_SON
+0122B1  0C 6E 05 20                  SEB   #G_GUNEY,GPS_DURUM
+0122B5  60                           RTS
+0122B6  98                   GB_DB:  TYA
+0122B7  C9 57                        CMP   A,#'W'
+0122B9  D0 04                        BNE   GB_SON
+0122BB  0C 6E 05 40                  SEB   #G_BATI,GPS_DURUM
+0122BF  60                   GB_SON: RTS
+0122C0  98                           TYA
+0122C1  C9 2E                        CMP   A,#'.'
+0122C3  D0 05                        BNE   GBH_1
+0122C5  9C 6D 05 80                  LDM   #$80,GPS_I
+0122C9  60                           RTS
+0122CA  A2 06 00             GBH_1:  LDX   #6
+0122CD  AD 6D 05                     LDA   A,GPS_I
+0122D0  C9 81                        CMP   A,#$81
+0122D2  F0 EB                        BEQ   GB_SON
+0122D4  EE 6D 05                     INC   GPS_I
+0122D7  C9 04                        CMP   A,#4
+0122D9  F0 79                        BEQ   GB_BITIR
+0122DB  98                           TYA
+0122DC  38                           SEC
+0122DD  E9 30                        SBC   A,#'0'
+0122DF  C9 0A                        CMP   A,#10
+0122E1  B0 71                        BCS   GB_BITIR
+0122E3  D8                           CLM
+0122E4  29 FF 00                     AND   A,#$00FF
+0122E7  48                           PHA
+0122E8  BD CC 07                     LDA   A,GPS_EN,X
+0122EB  89 09 0A 00                  MPY   #10                       ; B:A
+0122EF  18                           CLC
+0122F0  63 01                        ADC   A,$01,S
+0122F2  9D CC 07                     STA   A,GPS_EN,X
+0122F5  89 28                        XAB
+0122F7  69 00 00                     ADC   A,#0
+0122FA  83 01                        STA   A,$01,S                   ; üst bayta eklenecek
+0122FC  F8                           SEM
+0122FD  BD CE 07                     LDA   A,GPS_EN+2,X
+012300  89 09 0A                     MPY   #10
+012303  18                           CLC
+012304  63 01                        ADC   A,$01,S
+012306  9D CE 07                     STA   A,GPS_EN+2,X
+012309  D8                           CLM
+01230A  68                           PLA
+01230B  F8                           SEM
+01230C  60                           RTS
+01230D  AD 6C 05                     LDA   A,GPS_ALAN
+012310  C9 03                        CMP   A,#3
+012312  D0 09                        BNE   GBV_1
+012314  AD 6D 05                     LDA   A,GPS_I                   ; enlem tam mı
+012317  C9 07                        CMP   A,#7
+012319  D0 39                        BNE   GB_BITIR
+01231B  80 11                        BRA   GBV_ILERI
+01231D  C9 05                GBV_1:  CMP   A,#5
+01231F  D0 09                        BNE   GBV_2
+012321  AD 6D 05                     LDA   A,GPS_I
+012324  C9 08                        CMP   A,#8
+012326  D0 2C                        BNE   GB_BITIR
+012328  80 04                        BRA   GBV_ILERI
+01232A  C9 07                GBV_2:  CMP   A,#7
+01232C  F0 08                        BEQ   GBV_TAMAM
+01232E  EE 6C 05                     INC   GPS_ALAN
+012331  9C 6D 05 00                  LDM   #0,GPS_I
+012335  60                           RTS
+012336  3C 6E 05 08 19               BBC   #G_DURUM_A,GPS_DURUM,GB_BITIR
+01233B  AD 6D 05                     LDA   A,GPS_I                   ; ondalık hane gelmediyse x 10
+01233E  C9 81                        CMP   A,#$81
+012340  F0 09                        BEQ   GBV_T1
+012342  A2 06 00                     LDX   #6
+012345  A0 30 00                     LDY   #'0'
+012348  20 DB 22                     JSR   GB_HANE
+01234B  1C 6E 05 05          GBV_T1: CLB   #G_YAKALA|G_CUMLE,GPS_DURUM
+01234F  0C 6E 05 10                  SEB   #G_YENI,GPS_DURUM
+012353  60                           RTS
+012354  1C 6E 05 04                  CLB   #G_CUMLE,GPS_DURUM
+012358  60                           RTS
+012359  52 4D 43             GB_RMC: .BYTE 'R','M','C'
+01235C                               .ASSUME M=0,X=0
+01235C  F8                           SEM
+01235D  3C 6E 05 02 17               BBC   #G_GECERLI,GPS_DURUM,GE_SON
+012362  AD 52 02                     LDA   A,LCD
+012365  C9 41                        CMP   A,#'A'
+012367  D0 10                        BNE   GE_SON
+012369  9C 52 02 47                  LDM   #'G',LCD
+01236D  9C 53 02 50                  LDM   #'P',LCD+1
+012371  9C 54 02 53                  LDM   #'S',LCD+2
+012375  9C 55 02 20                  LDM   #' ',LCD+3
+012379  D8                   GE_SON: CLM
+01237A  60                           RTS
+01237B                               .ORG $00E0E1                    ; F_00E0E1: LDA A,$04,S / PHD / TAD
 00E0E1                               .EXPECT $A3,$04,$0B,$5B
 00E0E1                               .ASSUME M=0,X=0
 00E0E1  5C 00 20 01                  JMPL  ACILIS
@@ -5488,6 +5693,8 @@ F_TXTON                  $000008
 HZ_ILK                   $000008
 AR_N_MAX                 $000008
 G_DURUM_A                $000008
+TX_TOPLA                 $000009
+TX_HAZIR                 $00000A
 AP_EN_KISA               $00000A
 R_P4                     $00000A
 AP_YOL_N                 $00000A
@@ -5502,6 +5709,7 @@ ST_FREKANS               $000014
 ST_FREKANS_ON            $000015
 ST_APRS                  $000016
 ST_APRS_ON               $000017
+TX_BILGI                 $000017
 AB_BOYLAM                $000018
 ST_APRS_TR               $000018
 ST_APRS_DG               $000019
@@ -5555,6 +5763,11 @@ DET_RAM                  $000100
 DIGI_ISTE                $00012F
 DG_SURE                  $000130
 ARKA_DURUM               $000131
+TX_DURUM                 $000132
+TX_I                     $000133
+TX_CEVAP                 $000135
+TX_ADIM                  $000136
+TX_SUKUN                 $000137
 AR_ESIK                  $000146
 TB1_9600                 $0001A3
 AR_BIT                   $0001A4
@@ -5983,34 +6196,34 @@ AZG_YAZ                  $0121C4
 AZG_SON                  $0121CE
 GPS_KOD                  $0121D1
 GPS_RX                   $0121D1
-GPS_BAYT                 $0121E1
-GB_D1                    $012218
-GB_1                     $012219
-GB_2                     $01221F
-GB_3                     $012226
-GB_HIZJ                  $01224D
-GB_BITIRJ                $012250
-GB_BASLIK                $012253
-GB_DURUMA                $012270
-GB_ENLEM                 $01227A
-GB_BOYLAM                $01228D
-GB_NOKTA                 $0122A0
-GB_KG                    $0122A6
-GB_DB                    $0122B0
-GB_SON                   $0122B9
-GB_HIZ                   $0122BA
-GBH_1                    $0122C4
-GB_HANE                  $0122D5
-GB_VIRGUL                $012307
-GBV_1                    $012317
-GBV_2                    $012324
-GBV_ILERI                $012328
-GBV_TAMAM                $012330
-GBV_T1                   $012345
-GB_BITIR                 $01234E
-GB_RMC                   $012353
-GPS_EKRAN                $012356
-GE_SON                   $012373
+GPS_BAYT                 $0121E7
+GB_D1                    $01221E
+GB_1                     $01221F
+GB_2                     $012225
+GB_3                     $01222C
+GB_HIZJ                  $012253
+GB_BITIRJ                $012256
+GB_BASLIK                $012259
+GB_DURUMA                $012276
+GB_ENLEM                 $012280
+GB_BOYLAM                $012293
+GB_NOKTA                 $0122A6
+GB_KG                    $0122AC
+GB_DB                    $0122B6
+GB_SON                   $0122BF
+GB_HIZ                   $0122C0
+GBH_1                    $0122CA
+GB_HANE                  $0122DB
+GB_VIRGUL                $01230D
+GBV_1                    $01231D
+GBV_2                    $01232A
+GBV_ILERI                $01232E
+GBV_TAMAM                $012336
+GBV_T1                   $01234B
+GB_BITIR                 $012354
+GB_RMC                   $012359
+GPS_EKRAN                $01235C
+GE_SON                   $012379
 AP_KOD_ADRES             $012400
 AFSK_TB1                 $012400
 AT_ORJ                   $012416
@@ -6152,19 +6365,20 @@ AP_MOD_ERIS              $012D9E
 AME_YAZ                  $012DC1
 AME_SON                  $012DC5
 AP_OTO_ZAMAN             $012DC8
-AOZ_H                    $012DE0
-AOZ_SONJ                 $012DF4
-AOZ_N                    $012DF7
-AOZ_BEKLE                $012E07
-AOZ_S1                   $012E12
-AOZ_SAY                  $012E28
-AOZ_1                    $012E31
-AOZ_2                    $012E43
-AOZ_DIGI                 $012E59
-AOZ_ISTE                 $012E62
-AOZ_SON                  $012E75
-SC_KOD_ADRES             $012E77
-SC_TA1                   $012E77
+AOZ_H                    $012DE3
+AOZ_SONJ                 $012DF7
+AOZ_N                    $012DFA
+AOZ_BEKLE                $012E0A
+AOZ_S1                   $012E15
+AOZ_SAY                  $012E2B
+AOZ_1                    $012E34
+AOZ_2                    $012E46
+AOZ_DIGI                 $012E5C
+AOZ_BOS                  $012E67
+AOZ_ISTE                 $012E77
+AOZ_SON                  $012E8A
+SC_KOD_ADRES             $012E8C
+SC_TA1                   $012E8C
 GPS_RX_DON               $019490
 OK_SERVIS_YOK            $0194CA
 OK_YAYIN_YOK             $01A76B
@@ -6496,32 +6710,67 @@ RIS_2                    $01FB00
 RIS_3                    $01FB12
 RIS_LCD                  $01FB1A
 RIS_SON                  $01FB25
-AR_TUS                   $01FB2E
-RTU_DETAY                $01FB41
-RTU_ESKI                 $01FB44
-RTU_YENI                 $01FB51
-RTU_GOSTER               $01FB59
-RTU_BOS                  $01FB7B
-RTU_B1                   $01FB80
-RTU_APRS                 $01FB94
-RTU_OGE                  $01FB9E
-RTU_EVET                 $01FBB6
-AR_METIN                 $01FBB9
-AR_LISTEYE               $01FBC9
-RLY_ARA                  $01FBD0
-RLY_K                    $01FBDC
-RLY_FARKLI               $01FBF2
-RLY_YOK                  $01FC00
-RLY_DOLU                 $01FC11
-RLY_KAYDIR0              $01FC22
-RLY_KAYDIR               $01FC25
-RLY_KOY                  $01FC33
-RLY_K3                   $01FC36
-AR_CAGRI_YAZ             $01FC43
-RCY_1                    $01FC4A
-RCY_2                    $01FC56
-RCY_IKI                  $01FC76
-RCY_I1                   $01FC81
-RCY_HANE                 $01FC8D
-RCY_DOLDUR               $01FC94
-RCY_SON                  $01FCA1
+AR_TUS                   $01FB31
+RTU_DETAY                $01FB44
+RTU_ESKI                 $01FB47
+RTU_YENI                 $01FB54
+RTU_GOSTER               $01FB5C
+RTU_BOS                  $01FB7E
+RTU_B1                   $01FB83
+RTU_APRS                 $01FB97
+RTU_OGE                  $01FBA1
+RTU_EVET                 $01FBB9
+AR_METIN                 $01FBBC
+AR_LISTEYE               $01FBCC
+RLY_ARA                  $01FBD3
+RLY_K                    $01FBDF
+RLY_FARKLI               $01FBF5
+RLY_YOK                  $01FC03
+RLY_DOLU                 $01FC14
+RLY_KAYDIR0              $01FC25
+RLY_KAYDIR               $01FC28
+RLY_KOY                  $01FC36
+RLY_K3                   $01FC39
+AR_CAGRI_YAZ             $01FC46
+RCY_1                    $01FC4D
+RCY_2                    $01FC59
+RCY_IKI                  $01FC79
+RCY_I1                   $01FC84
+RCY_HANE                 $01FC90
+RCY_DOLDUR               $01FC97
+RCY_SON                  $01FCA4
+TX_BAYT                  $01FCA5
+TXB_HATA                 $01FCB2
+TXB_MESGUL               $01FCBC
+TXB_ATLA                 $01FCC0
+TXB_SATIR                $01FCC4
+TXB_SIFIR                $01FCCC
+TXB_SON                  $01FCD0
+TXB_TOPLA                $01FCD1
+TXB_BITTI                $01FCFA
+TXB_0                    $01FD0C
+TXB_1                    $01FD22
+TXB_MESGUL2              $01FD30
+TXB_ATLA2                $01FD32
+TXB_2                    $01FD34
+TX_ISLE                  $01FD5F
+TXI_SON                  $01FD7A
+TXI_BEKLE                $01FD7B
+TXI_HATA2                $01FD90
+TXI_1                    $01FD95
+TXI_2                    $01FDC6
+TXI_3                    $01FDDB
+TXI_HATA                 $01FE07
+TX_SUKUT                 $01FE14
+TS_1                     $01FE2F
+TS_KUR                   $01FE33
+TX_CEVAP_YAZ             $01FE38
+TCY_1                    $01FE46
+TCY_M                    $01FE5C
+TCY_2                    $01FE5F
+TCY_3                    $01FE63
+TCY_SON                  $01FE6F
+TXC_OK                   $01FE70
+TXC_MESGUL               $01FE78
+TXC_HATA                 $01FE84
+TX_YOL                   $01FE8E

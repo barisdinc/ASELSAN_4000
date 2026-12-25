@@ -51,6 +51,9 @@ GPS_RX:
         PHX
         PHY
         JSR   GPS_BAYT
+        SEM
+        LDA   A,$00                     ; aprs_tx.inc: "TX:" satırı
+        JSR   TX_BAYT
         PLY
         PLX
         JMPL  GPS_RX_DON
